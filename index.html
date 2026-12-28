@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guilda do Patrimônio | Painel financeiro RPG</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--muted:#647382;--line:#e3e8ed;--green:#168653;--red:#c34444;--blue:#2867b2;--amber:#a66b12;--shadow:0 8px 24px rgba(20,35,50,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#132a3a;color:white;padding:26px 18px}header .wrap,main{max-width:1120px;margin:auto}h1{font-size:26px;margin:0 0 5px}header p{margin:0;color:#c9d6df}
+main{padding:20px 16px 50px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.kpi small,.muted{color:var(--muted)}.kpi strong{display:block;font-size:24px;margin-top:5px}.section{margin:22px 0 10px;font-size:19px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.tag{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;background:#edf2f6;color:#425363}.tag.good{background:#e6f5ed;color:#146b43}.tag.warn{background:#fff3df;color:#87540a}
+button{border:0;border-radius:9px;background:#176b50;color:white;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#eaf0f4;color:#203242}button.danger{background:#f8e9e9;color:#a32d2d}
+input,select,textarea{width:100%;border:1px solid #ccd6de;border-radius:8px;padding:10px;background:white;color:var(--ink);font:inherit}
+label{font-size:13px;color:#4b5b68;display:block;margin:8px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fii-formgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:12px}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.positive{color:var(--green)}.negative{color:var(--red)}.empty{padding:20px;text-align:center;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}.notice{background:#fff7e8;border:1px solid #f0d7a9;color:#76500d;border-radius:10px;padding:12px;font-size:13px}
+canvas{width:100%;height:220px;display:block}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{background:#e6edf2;color:#314454}.tabs button.active{background:#176b50;color:white}
+.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap}.asset{font-weight:700}.small{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr 1fr}table{font-size:12px}th,td{padding:8px 5px}.hide-mobile{display:none}}
+@media(max-width:460px){.formgrid{grid-template-columns:1fr}.kpi strong{font-size:20px}}
+
+/* Identidade visual dark — Minha Carteira */
+:root{color-scheme:dark;--bg:#0b1220;--card:#121e2d;--ink:#e8f0f7;--muted:#9aabba;--line:#26384a;--green:#42d392;--red:#ff7777;--blue:#73b7ff;--amber:#f5bd62;--shadow:0 12px 30px rgba(0,0,0,.22)}body{background:var(--bg);color:var(--ink)}header{background:linear-gradient(120deg,#101d2d,#17364a 65%,#123e3a);border-bottom:1px solid #29475a}.card,.panel{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}.tag{background:#203246;color:#d2e1ed}.tag.good{background:#123b30;color:#69e0ad}.tag.warn{background:#47351b;color:#ffd18a}button{background:#16845d;color:white}button.secondary,.tabs button{background:#203246;color:#d8e5ef}button.danger{background:#49272d;color:#ffaaaa}input,select,textarea{background:#0c1725;color:var(--ink);border-color:#34495d}label{color:#b5c5d3}th{color:#a4b5c4}td,th{border-color:var(--line)}.notice{background:#352b19;border-color:#72572a;color:#ffe0a5}.tabs button.active{background:#16845d;color:white}a{color:#79c6a8}.market-price{font-size:24px;font-weight:750}
+
+/* UX refresh: leitura rápida, navegação fluida e histórico em destaque */
+:root{--radius-xl:20px}
+main{max-width:1280px;padding:24px clamp(14px,3vw,34px) 64px}
+header{padding:30px 18px}
+header .wrap{max-width:1280px}
+h1{letter-spacing:-.03em;font-size:clamp(25px,3vw,34px)}
+.section{font-size:clamp(18px,2vw,22px);margin:28px 0 14px;letter-spacing:-.02em}
+.tabs{position:sticky;top:0;z-index:10;padding:10px 0;background:rgba(11,18,32,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:12px 0 22px}
+.tabs button{border:1px solid transparent;padding:11px 16px;border-radius:12px}
+.tabs button.active{box-shadow:0 5px 18px rgba(22,132,93,.2)}
+.card,.panel{border-radius:16px;padding:clamp(14px,2vw,20px)}
+.grid{gap:14px}
+.kpi small{font-size:12px;letter-spacing:.02em;text-transform:uppercase}
+.kpi strong{font-size:clamp(20px,2.4vw,28px);letter-spacing:-.03em}
+#radar .notice{margin-bottom:14px}
+#radar .panel{margin-top:14px}
+#radarCards .card{min-height:138px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+#historyChart{width:100%;height:auto;min-height:260px;max-height:360px}
+#historyTableWrap{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}
+#historyTableWrap table{min-width:620px}
+#historyTableWrap thead{position:sticky;top:0;background:var(--card);z-index:1}
+#historyTableWrap th{background:var(--card)}
+.history-toolbar{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(130px,.7fr) auto;gap:10px;align-items:end}
+.history-toolbar label{margin-top:0}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.history-heading h3{margin:0;font-size:18px}
+.market-subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+.signal{padding:12px 14px;border-radius:12px;line-height:1.5}
+.signal.good{background:#123b30;color:#9aefc6;border:1px solid #24694f}
+.signal.warn{background:#47351b;color:#ffe0a5;border:1px solid #72572a}
+.signal.neutral{background:#203246;color:#d8e5ef;border:1px solid #34495d}
+@media(max-width:760px){main{padding:14px 12px 44px}.tabs{overflow-x:auto;flex-wrap:nowrap}.tabs button{white-space:nowrap}.history-toolbar{grid-template-columns:1fr 1fr}.history-toolbar button{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.history-toolbar{grid-template-columns:1fr}.kpi strong{font-size:23px}}
+
+
+:root{--bg:#080f1b;--card:#101c2b;--card2:#142235;--line:#223449;--ink:#eaf1f8;--muted:#8fa2b7;--green:#35c78a;--blue:#72aefb;--shadow:0 12px 32px rgba(0,0,0,.18)}
+body{background:#080f1b;color:var(--ink);font-size:14px}
+.app-shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:#0c1624;border-right:1px solid #1e3044;padding:22px 14px 16px;display:flex;flex-direction:column;z-index:30}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 9px 30px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#2dc58b,#167d68);display:grid;place-items:center;color:#05241b;font-weight:900;font-size:20px;box-shadow:0 8px 20px #0a684d55}
+.brand b{display:block;font-size:12px;letter-spacing:.11em;color:#f0f6fc}
+.brand span{display:block;color:#72869b;font-size:9px;letter-spacing:.18em;margin-top:3px}
+.side-label{font-size:10px;letter-spacing:.14em;color:#657a91;font-weight:750;padding:0 12px 10px}
+.side-label-bottom{margin-top:28px}
+.side-nav{display:grid;gap:5px}
+.side-nav button{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:transparent;color:#9cafc2;padding:12px;border:1px solid transparent;border-radius:10px;font-size:13px;font-weight:560;transition:.18s}
+.side-nav button:hover{background:#142438;color:#eaf4fc}
+.side-nav button.active{background:linear-gradient(90deg,#123c36,#142c38);border-color:#24594d;color:#65e0ad;box-shadow:inset 3px 0 #39ce91}
+.nav-icon{width:21px;text-align:center;font-size:19px;color:inherit;line-height:1}
+.nav-pill{margin-left:auto;font-size:9px;padding:3px 6px;border-radius:5px;background:#203c52;color:#9cc9e9}
+.sidebar-foot{margin-top:auto;border-top:1px solid #1e3044;padding:17px 8px 4px;display:flex;gap:10px;align-items:center}
+.sidebar-foot b{display:block;font-size:11px;color:#d8e5f1}.sidebar-foot span{display:block;font-size:10px;color:#71869b;margin-top:2px}
+.status-dot,.live-indicator{width:7px;height:7px;border-radius:50%;background:#36cb8b;box-shadow:0 0 0 4px #36cb8b20;flex:none}
+.workspace{margin-left:252px;min-height:100vh}
+.topbar{height:88px;padding:0 clamp(18px,3vw,38px);display:flex;align-items:center;gap:16px;background:#0b1523;border-bottom:1px solid #1e3044;position:sticky;top:0;z-index:20}
+.topbar h1{font-size:22px;margin:2px 0 0;letter-spacing:-.03em;color:#edf4fb}
+.eyebrow{font-size:9px;letter-spacing:.17em;color:#71869b;font-weight:750}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:9px;color:#8297ac;font-size:11px}
+.top-date{padding-left:12px;border-left:1px solid #26384a}
+.mobile-menu{display:none;background:#16283b;color:#dce8f3;padding:9px 11px}
+main{max-width:1500px;padding:24px clamp(18px,3vw,40px) 64px}
+.notice{background:#172638;border-color:#2a4057;color:#b8cadb}
+.card,.panel{background:linear-gradient(155deg,#111f30,#101b29);border-color:#22364b;box-shadow:0 10px 28px #0002}
+.section{font-size:17px;font-weight:700;color:#e6eff8}
+.kpi small{color:#8197ac;font-size:10px;letter-spacing:.12em}
+.kpi strong{color:#f0f6fb}
+button{border-radius:9px}
+input,select,textarea{border-radius:9px;background:#0b1725;border-color:#2b4055;color:#eaf1f8}
+label{color:#9fb2c5}
+.tabs{display:none!important}
+@media(max-width:900px){.sidebar{width:218px}.workspace{margin-left:218px}}
+@media(max-width:700px){.sidebar{transform:translateX(-100%);transition:transform .22s ease;width:260px;box-shadow:20px 0 60px #0008}.sidebar.open{transform:translateX(0)}.workspace{margin-left:0}.mobile-menu{display:block}.topbar{height:76px}.topbar-right{font-size:0}.top-date{display:none}main{padding:18px 13px 45px}}
+
+
+/* Organização cognitiva: blocos curtos, ícones consistentes e ações visíveis */
+.welcome-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid #29465c;border-radius:18px;background:linear-gradient(110deg,#132a3c,#142f3b 68%,#153c38);margin-bottom:16px}
+.welcome-strip h2{font-size:clamp(19px,2.3vw,25px);margin:5px 0;color:#f1f7fb;letter-spacing:-.025em}
+.welcome-strip p{margin:0;color:#a8bdcf;font-size:13px;max-width:560px}
+.welcome-icon{font-size:42px;width:68px;height:68px;display:grid;place-items:center;background:#ffffff0d;border:1px solid #ffffff16;border-radius:20px;flex:none}
+.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.quick-action{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:#101f30;border:1px solid #263d52;color:#e8f2fa;padding:13px;border-radius:13px;transition:transform .15s,border-color .15s,background .15s}
+.quick-action:hover{transform:translateY(-2px);background:#162a3e;border-color:#3a806d}
+.quick-action>span{grid-row:1/3;width:36px;height:36px;border-radius:11px;background:#203b4b;display:grid;place-items:center;font-size:18px}
+.quick-action b{font-size:12px}.quick-action small{font-size:10px;color:#8da3b8;font-weight:450}
+.kpi-label{display:flex;align-items:center;gap:9px}.kpi-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#1b3346;font-size:16px}
+.kpi-primary{border-color:#28634f;background:linear-gradient(145deg,#142d31,#102333)}
+.focus-panel{display:flex;align-items:center;gap:14px;padding:14px 17px;margin:18px 0;border:1px solid #344c61;border-radius:14px;background:#122236}
+.focus-symbol{font-size:23px;width:42px;height:42px;border-radius:12px;background:#203b4b;display:grid;place-items:center;flex:none}
+.focus-copy{flex:1}.focus-copy b{font-size:13px}.focus-copy p{font-size:12px;color:#9db1c4;margin:3px 0 0}
+.section-emoji{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1c3346;margin-right:7px;font-size:15px;vertical-align:middle}
+.side-nav button{min-height:46px}.nav-icon{font-size:17px;width:25px}
+.card,.panel{transition:border-color .18s,transform .18s}.card:hover{border-color:#36516a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #54d6a1;outline-offset:2px}
+.page-section{animation:fade-in .18s ease-out}
+@keyframes fade-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.welcome-strip{padding:17px}.welcome-icon{width:50px;height:50px;font-size:28px}.focus-panel{align-items:flex-start;flex-wrap:wrap}.focus-panel button{margin-left:56px}.quick-action{padding:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+#opportunityRadar h3{margin:0 0 4px}
+#opportunityRadar .positive,#opportunityRadar .negative{font-weight:700}
+#opportunityRadar .card strong{letter-spacing:-.03em}
+
+
+/* Minha Carteira — acabamento visual premium
+   Acabamento visual premium incorporado ao bloco de estilos.
+   Não substitui nem altera a lógica JavaScript ou os dados locais. */
+
+:root{
+  --bg:#070d17;--surface:#0d1826;--surface-raised:#122235;--surface-hover:#172b40;
+  --line:#263a50;--line-soft:#1c2e42;--ink:#edf4fb;--muted:#8fa4b9;
+  --accent:#45d6a0;--accent-strong:#20ad7d;--blue:#78b9ff;
+  --shadow:0 18px 48px rgba(0,0,0,.24);--shadow-soft:0 8px 26px rgba(0,0,0,.16);
+  --radius-xl:20px;--radius-lg:16px;--radius-md:12px;
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 78% -12%,rgba(33,105,111,.15),transparent 34%),var(--bg);font-size:14px;letter-spacing:.005em}
+.app-shell{background:transparent}
+.sidebar{background:linear-gradient(180deg,#0b1725 0%,#09131f 100%);border-right:1px solid #20354a;padding:25px 15px 18px}
+.brand{padding:4px 10px 34px}
+.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#63e6b4,#159b78);box-shadow:0 9px 24px rgba(26,183,132,.2)}
+.brand b{font-size:11px;letter-spacing:.14em}.brand span{font-size:9px;letter-spacing:.2em}
+.side-label{font-size:9px;letter-spacing:.18em;color:#71869c}
+.side-nav{gap:7px}
+.side-nav button{min-height:48px;padding:12px 13px;border-radius:12px;font-size:12px;color:#a5b7c9}
+.side-nav button.active{background:linear-gradient(100deg,rgba(32,160,120,.18),rgba(32,90,104,.13));border-color:rgba(69,214,160,.22);box-shadow:inset 3px 0 var(--accent)}
+.side-nav button:hover{background:#15283b;border-color:#29445d}
+.nav-icon{font-size:16px}
+.sidebar-foot{border-color:#20354a;padding-top:19px}
+.workspace{background:transparent}
+.topbar{height:82px;background:rgba(9,19,31,.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(49,72,96,.62);padding-inline:clamp(20px,3.4vw,48px)}
+.topbar h1{font-size:21px;font-weight:720;letter-spacing:-.04em}
+.eyebrow{color:#7e96ad;font-size:9px;letter-spacing:.2em}
+.topbar-right{font-size:11px;color:#a1b3c5}
+main{max-width:1600px;padding:30px clamp(20px,3.5vw,52px) 76px}
+.page-section{max-width:1450px}
+.section{font-size:19px;letter-spacing:-.035em;margin:8px 0 18px;color:#f0f6fc}
+.section-emoji{width:32px;height:32px;border:1px solid #29445b;background:linear-gradient(145deg,#1a3548,#14283b);border-radius:10px}
+.welcome-strip{padding:26px 28px;border-radius:20px;border-color:#2c4b61;background:linear-gradient(112deg,#11263a 0%,#143344 58%,#123c37 100%);box-shadow:var(--shadow-soft)}
+.welcome-strip h2{font-size:clamp(21px,2.5vw,28px);font-weight:750}
+.welcome-strip p{font-size:13px;line-height:1.7;color:#b0c2d3}
+.welcome-icon{border-radius:18px;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1)}
+.quick-actions{gap:12px;margin-bottom:22px}
+.quick-action{min-height:76px;padding:14px 15px;border-radius:15px;background:linear-gradient(145deg,#122337,#0f1d2d);border-color:#263d53}
+.quick-action:hover{transform:translateY(-3px);border-color:#3c987b;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.quick-action>span{background:#1b3949;color:#70e0b4}
+.quick-action b{font-size:12px;letter-spacing:.01em}.quick-action small{font-size:10px;line-height:1.45}
+.grid{gap:15px}
+.card,.panel{border:1px solid var(--line);border-radius:var(--radius-lg);background:linear-gradient(155deg,rgba(18,34,52,.98),rgba(12,25,39,.98));box-shadow:var(--shadow-soft);padding:19px}
+.card:hover{border-color:#38536d;transform:translateY(-1px)}
+.panel{padding:22px}
+.kpi{position:relative;overflow:hidden;min-height:118px}
+.kpi:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-45px;top:-50px;background:rgba(94,170,204,.045);pointer-events:none}
+.kpi small{font-size:9px;letter-spacing:.15em;color:#8ea5ba}
+.kpi strong{font-size:clamp(22px,2.3vw,30px);font-weight:760;letter-spacing:-.045em}
+.kpi-icon{border:1px solid #2a455b;background:#1a3448}
+.kpi-primary{background:linear-gradient(145deg,#14352f,#102638);border-color:#28654f}
+.focus-panel{border-radius:15px;background:linear-gradient(110deg,#12283a,#132c37);border-color:#2a485d;padding:16px 19px}
+.focus-symbol{background:#1b3a49;color:#75e3b8}
+button{font:inherit;font-weight:680;border:1px solid transparent;border-radius:10px;padding:10px 15px;background:linear-gradient(135deg,#20a77b,#168c6c);box-shadow:0 5px 14px rgba(14,139,100,.13);transition:transform .15s,filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 8px 20px rgba(14,139,100,.2)}
+button:active{transform:translateY(0)}
+button.secondary,.tabs button{background:#1a2d42;color:#dce8f3;border-color:#2b435a;box-shadow:none}
+button.secondary:hover,.tabs button:hover{background:#223a52}
+button.danger{background:#48272e;color:#ffb4b9;border-color:#693941;box-shadow:none}
+input,select,textarea{background:#091624;border:1px solid #2a4056;border-radius:10px;padding:11px 12px;min-height:42px;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:#45627d}
+input:focus,select:focus,textarea:focus{border-color:#42c99a;box-shadow:0 0 0 3px rgba(66,201,154,.12);outline:0}
+label{font-size:11px;letter-spacing:.025em;color:#a8bbcd;font-weight:620;margin:11px 0 6px}
+.formgrid{gap:15px}
+.notice{border-radius:12px;background:#17283a;border:1px solid #304960;color:#b9cad9;padding:14px 16px;line-height:1.65}
+.note,.small{line-height:1.6;color:#91a6ba}
+table{font-size:13px}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#8ea4b9;padding:13px 11px;background:#102033}
+td{padding:13px 11px;color:#dce7f1}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(100,151,190,.055)}
+td,th{border-bottom:1px solid #23384d}
+#historyTableWrap{border-color:#263d53;border-radius:14px}
+#historyTableWrap thead,#historyTableWrap th{background:#102033}
+canvas{border-radius:12px}
+#radar .panel{background:linear-gradient(155deg,#122337,#0d1b2b)}
+#radarCards .card{min-height:145px}
+#opportunityCards .card{min-height:156px;justify-content:center;gap:8px;border-width:1px!important;box-shadow:0 12px 28px rgba(0,0,0,.17);transition:transform .18s,box-shadow .18s}
+#opportunityCards .card:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(0,0,0,.24)}
+#opportunityCards .card small{font-size:11px;letter-spacing:.12em;font-weight:750;color:#b8c9d8}
+#opportunityCards .card strong{font-size:30px!important;letter-spacing:-.05em}
+#opportunityCards .card .note{font-size:12px;font-weight:650;color:#dce8f2}
+#opportunityRows tr td:nth-child(2){font-weight:750;font-variant-numeric:tabular-nums}
+#opportunityRows tr td:nth-child(3){font-weight:650}
+#opportunityRows tr:hover{background:rgba(103,160,198,.07)}
+#opportunityRadar .notice{margin-top:16px}
+#opportunityRadar .card{backdrop-filter:blur(8px)}
+.tag{border:1px solid #30485f;padding:4px 9px;font-size:10px;font-weight:700;letter-spacing:.04em}
+a{color:#75dcb3;text-decoration:none}a:hover{text-decoration:underline}
+hr{border:0;border-top:1px solid var(--line)}
+:focus-visible{outline:2px solid #57d9aa;outline-offset:3px}
+@media(max-width:900px){.fii-formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:1050px){main{padding-inline:24px}.sidebar{width:230px}.workspace{margin-left:230px}}
+@media(max-width:850px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{gap:12px}}
+@media(max-width:700px){.sidebar{width:270px}.topbar{height:72px;padding-inline:15px}.topbar h1{font-size:18px}main{padding:18px 13px 48px}.welcome-strip{padding:18px}.panel{padding:16px}.card{padding:15px}.section{font-size:17px}}
+@media(max-width:480px){.quick-actions{grid-template-columns:1fr 1fr;gap:8px}.quick-action{grid-template-columns:30px 1fr;padding:10px;min-height:70px}.quick-action>span{width:29px;height:29px;font-size:15px}.quick-action b{font-size:11px}.quick-action small{font-size:9px}.welcome-icon{display:none}.kpi strong{font-size:22px}.formgrid{grid-template-columns:1fr}.notice{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Evolução patrimonial */
+.insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.insight-panel{background:var(--surface-raised,#122235);border:1px solid var(--line,#263a50);border-radius:16px;padding:18px;min-width:0}
+.insight-panel h3{margin:0 0 6px;font-size:15px}
+.allocation-layout{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:14px}
+.allocation-donut{width:150px;height:150px;border-radius:50%;position:relative;flex:none}
+.allocation-donut:after{content:'';position:absolute;inset:22px;border-radius:50%;background:var(--surface-raised,#122235)}
+.allocation-legend{display:grid;gap:10px;flex:1;min-width:150px}
+.allocation-item{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.allocation-label{display:flex;align-items:center;gap:8px;color:var(--muted,#8fa4b9)}
+.allocation-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.goal-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.goal-row input{max-width:190px}
+.goal-track{height:10px;border-radius:99px;background:var(--line,#263a50);overflow:hidden;margin:12px 0 7px}
+.goal-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#16a879,#58d6a8);width:0}
+.insight-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.insight-stat{padding:12px;border-radius:12px;background:rgba(255,255,255,.035)}
+.insight-stat small{display:block;color:var(--muted,#8fa4b9);font-size:11px}
+.insight-stat strong{display:block;font-size:19px;margin-top:4px}
+@media(max-width:760px){.insight-grid{grid-template-columns:1fr}.allocation-donut{width:125px;height:125px}}
+
+
+/* Identidade visual premium geek: hierarquia clara e menos ruído */
+:root{--bg:#0a1020;--card:#111c2e;--card2:#16243a;--surface-raised:#16243a;--line:#293b55;--ink:#edf3fb;--muted:#94a6bd;--green:#49d6a5;--blue:#8bbcff;--purple:#c3a0ff;--shadow:0 14px 34px rgba(0,0,0,.22)}
+body{background:radial-gradient(ellipse at 75% -15%,rgba(93,116,185,.18),transparent 38%),#0a1020;color:var(--ink);letter-spacing:.005em}
+.sidebar{background:linear-gradient(180deg,#0e192b,#0a1322);border-right:1px solid #253650}
+.brand-mark{background:linear-gradient(145deg,#5ce0b1,#267f91);color:#06241e}
+.side-nav button{border-radius:12px;min-height:44px;transition:background .18s,transform .18s}
+.side-nav button:hover{background:#172941;transform:translateX(2px)}
+.side-nav button.active{background:linear-gradient(100deg,rgba(62,202,157,.18),rgba(83,126,194,.13));border:1px solid rgba(73,214,165,.24);color:#7be5bf}
+.topbar{background:rgba(10,16,32,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(125,151,187,.14)}
+.welcome-strip{background:linear-gradient(115deg,#173548,#1a2c49 62%,#30294d);border:1px solid #344b67;border-radius:20px;box-shadow:0 14px 32px rgba(0,0,0,.18)}
+.welcome-strip p{max-width:48ch;color:#bdcddd}
+.welcome-icon{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:17px}
+.card,.panel,.insight-panel{background:linear-gradient(155deg,rgba(19,32,51,.98),rgba(14,24,40,.98));border:1px solid #293d58;border-radius:17px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.card:hover,.panel:hover{border-color:#3a5673}
+.kpi strong{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.035em}
+.kpi-primary{background:linear-gradient(140deg,#173d3d,#14283b 80%)}
+.quick-action{background:#132238;border:1px solid #2b405a;border-radius:14px;min-height:88px}
+.quick-action:hover{background:#1a2d46;border-color:#47716f;transform:translateY(-2px)}
+.quick-action small,.note,.small{color:#9aadc2}
+.section{font-size:17px;letter-spacing:-.02em}
+input,select,textarea{background:#0e1a2b!important;color:#edf3fb!important;border:1px solid #31465f!important;border-radius:10px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(73,214,165,.25);border-color:#55cda6!important}
+button{border-radius:10px}
+.material-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px 26px;border-radius:20px;background:linear-gradient(115deg,#173649,#1b2c4a 60%,#30294c);border:1px solid #354c68;margin-bottom:15px}
+.material-hero h2{margin:5px 0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+.material-hero p{margin:0;color:#bdcddd;max-width:58ch}
+.material-hero-art{width:68px;height:68px;border-radius:19px;display:grid;place-items:center;font-size:33px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.material-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}
+.material-kpi{padding:16px 18px;border-radius:16px;background:#132238;border:1px solid #2b405a}
+.material-kpi span,.material-kpi small{display:block;color:#9aadc2;font-size:12px}
+.material-kpi strong{display:block;font-size:clamp(20px,2vw,27px);margin:7px 0 3px;letter-spacing:-.035em}
+.material-columns{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,.8fr);gap:14px;align-items:start}
+.material-heading,.material-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.material-heading h3,.material-list-heading h3{margin:4px 0 0;font-size:17px}
+.material-plus{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(73,214,165,.13);color:#75e2bb;font-size:23px}
+.material-fields{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px}
+.material-notes-row{display:flex;gap:9px;margin-top:11px}
+.material-notes-row input{flex:1;min-width:0}
+.material-help,.material-disclaimer{font-size:11px;color:#8fa4bb;line-height:1.55}
+.material-side{display:grid;gap:13px}
+.material-side-card{padding:18px}
+.material-side-icon{font-size:24px}
+.material-side-card h3{font-size:15px;margin:9px 0 5px}
+.material-side-card p{font-size:12px;color:#a0b1c5;line-height:1.6;margin:0}
+.material-side-card.alt{background:linear-gradient(145deg,#1a2942,#292442)}
+.material-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.material-tags span,.material-count{font-size:10px;padding:5px 9px;border-radius:99px;background:#20364e;color:#c3d4e7}
+.material-list-heading{margin:24px 0 11px}
+.material-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.material-item-card{background:linear-gradient(150deg,#15263e,#111c2e);border:1px solid #2d435e;border-radius:16px;padding:15px;min-width:0}
+.material-item-top{display:flex;align-items:center;gap:10px}
+.material-item-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#213852;font-size:22px;flex:none}
+.material-item-name{min-width:0;flex:1}
+.material-item-name span{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#9bb2ca}
+.material-item-name h4{margin:2px 0;font-size:15px;overflow-wrap:anywhere}
+.material-item-name small{font-size:11px;color:#93a8bf}
+.material-delete{background:transparent;color:#91a7be;padding:3px 8px;font-size:20px}
+.material-delete:hover{background:#492b3b;color:#ff9fb3}
+.material-item-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0 12px}
+.material-item-values div{background:rgba(255,255,255,.035);padding:9px;border-radius:10px;min-width:0}
+.material-item-values small{display:block;font-size:10px;color:#9aadc2}
+.material-item-values b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.material-item-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid #2a3d55;padding-top:10px;font-size:10px;color:#9aadc2}
+.material-action{padding:5px 8px;background:#203951;color:#b8d9d2;font-size:10px;border-radius:8px}
+.material-action:hover{background:#285747}
+.material-source{display:inline-block;margin-top:8px;color:#9ac5ff;font-size:11px}
+.material-item-note{font-size:11px;color:#9aadc2;margin:8px 0 0}
+.material-empty{grid-column:1/-1;text-align:center;padding:30px 15px;border:1px dashed #3a506a;border-radius:16px;color:#9aadc2}
+.material-empty span{font-size:30px;display:block;margin-bottom:7px}
+.material-empty b{color:#e8eff7}
+.material-empty p{font-size:12px;margin:5px 0 0}
+.material-disclaimer{margin-top:14px}
+.positive{color:#55d9a8!important}.negative{color:#ff91a6!important}
+@media(max-width:900px){.material-columns{grid-template-columns:1fr}.material-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.material-kpis{grid-template-columns:1fr}.material-items{grid-template-columns:1fr}.material-fields{grid-template-columns:1fr}.material-side{grid-template-columns:1fr}.material-hero{padding:18px}.material-hero-art{width:54px;height:54px;font-size:27px}.material-notes-row{flex-direction:column}}
+
+
+/* GUILDA DO PATRIMÔNIO — direção visual RPG / anime / videogame */
+.quest-hud{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin:14px 0 12px;border:1px solid #4b477a;border-radius:12px;background:linear-gradient(90deg,#211d42,#142d40);color:#c9c3e8;font-size:10px;letter-spacing:.09em}.quest-hud span:first-child{color:#ffe29a;font-weight:800}.quest-hud b{color:#80eaff;font-size:10px;letter-spacing:.12em}
+:root{
+ --bg:#080916;--surface:#111329;--surface-raised:#191b38;--line:#35345d;
+ --ink:#f4f1ff;--muted:#aaa8c8;--accent:#a78bfa;--accent-strong:#7c3aed;
+ --blue:#5ee7ff;--green:#55e6b0;--amber:#ffd166;--shadow:0 18px 48px rgba(0,0,0,.34);
+}
+body{
+ background:
+  radial-gradient(ellipse at 78% 0%,rgba(124,58,237,.22),transparent 32%),
+  radial-gradient(ellipse at 8% 35%,rgba(14,165,233,.10),transparent 28%),
+  linear-gradient(135deg,#080916 0%,#0b1021 52%,#101027 100%);
+ color:var(--ink);
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.17;
+ background-image:linear-gradient(rgba(167,139,250,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.08) 1px,transparent 1px);
+ background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 78%);
+}
+.app-shell,.workspace,main,.topbar,.sidebar{position:relative}
+.sidebar{background:linear-gradient(180deg,#11112a 0%,#0b1020 100%);border-right:1px solid #37335f;box-shadow:12px 0 36px #0004}
+.brand-mark{
+ background:linear-gradient(145deg,#f7d774,#a78bfa 58%,#5ee7ff);color:#17132d;
+ box-shadow:0 0 0 4px #a78bfa18,0 0 28px #9b79ff55;
+ font-size:24px
+}
+.brand b{color:#f5efff;letter-spacing:.12em}
+.brand span{color:#8f8ab9}
+.side-label{color:#827cac}
+.side-nav button{color:#b9b4d8;border-radius:12px;border-color:transparent}
+.side-nav button.active{
+ color:#fff0b5;background:linear-gradient(100deg,#34265e,#202344 70%,#17354a);
+ border-color:#8065c8;box-shadow:inset 3px 0 #ffd166,0 8px 24px #0003
+}
+.side-nav button:hover{background:#242344;border-color:#51477c;color:#fff}
+.nav-pill{background:#382e65;color:#d9cbff}
+.topbar{background:rgba(10,12,29,.91);border-bottom:1px solid #39345e;backdrop-filter:blur(18px)}
+.topbar h1{color:#fff4d2}
+.eyebrow{color:#a99bdf;letter-spacing:.19em}
+.welcome-strip{
+ position:relative;overflow:hidden;border:1px solid #6654a1;
+ background:linear-gradient(112deg,#241c48 0%,#1b2850 52%,#123849 100%);
+ box-shadow:0 18px 46px #0005,inset 0 1px #ffffff14
+}
+.welcome-strip:after{
+ content:"✧  ✦  ✧";position:absolute;right:24px;bottom:12px;color:#ffe29a;
+ font-size:22px;letter-spacing:13px;opacity:.55;pointer-events:none
+}
+.welcome-strip h2{color:#fff4d2;text-shadow:0 2px 18px #b28cff55;letter-spacing:-.04em}
+.welcome-strip p{color:#c6c3e5}
+.welcome-icon{background:linear-gradient(145deg,#3c2d70,#1b5263);border:1px solid #8b79c7;box-shadow:0 0 32px #8c68df33}
+.card,.panel,.insight-panel{
+ background:linear-gradient(155deg,rgba(25,27,56,.98),rgba(15,21,42,.98));
+ border:1px solid #35345d;box-shadow:0 12px 30px #0003
+}
+.card:hover{border-color:#8b75d0;box-shadow:0 16px 34px #0005,0 0 0 1px #8b75d022}
+.kpi{border-top:2px solid #7864bb}
+.kpi-primary{background:linear-gradient(145deg,#30234f,#172c48);border-color:#7258b2}
+.kpi-primary strong{color:#ffe29a}
+.kpi-icon,.section-emoji{background:linear-gradient(145deg,#34295d,#1b3b52);border:1px solid #62549a;color:#ffe29a}
+.section{color:#f5edff}
+button{
+ background:linear-gradient(135deg,#8b5cf6,#5b4acb);border:1px solid #aa91ff;
+ color:white;box-shadow:0 6px 18px #6d4ad533
+}
+button:hover{filter:brightness(1.13);box-shadow:0 8px 24px #8b5cf655}
+button.secondary,.tabs button{background:linear-gradient(135deg,#252747,#1b2b43);border-color:#4b477a;color:#e5ddff}
+button.danger{background:linear-gradient(135deg,#542b52,#3d263c);border-color:#8a496c;color:#ffc5d7}
+input,select,textarea{background:#0c1125;border-color:#41406b;color:#f4f1ff}
+input:focus,select:focus,textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa25}
+label{color:#c5bfdf}
+th{background:#191b38;color:#aaa4d0}
+td{color:#e6e1f5}
+td,th{border-color:#302f54}
+.tag{background:#29264d;border-color:#51467f;color:#ddd4ff}
+.tag.good{background:#153c39;color:#8ff3ce;border-color:#28776a}
+.tag.warn{background:#49391e;color:#ffe29a;border-color:#80622d}
+.notice{background:#24213f;border-color:#5a4b88;color:#d9d0f5}
+.goal-track{background:#292747;border:1px solid #4d4778}
+.goal-fill{background:linear-gradient(90deg,#8b5cf6,#5ee7ff,#ffd166);box-shadow:0 0 16px #8b5cf677}
+.quick-action{background:linear-gradient(145deg,#242348,#142d42);border-color:#484477}
+.quick-action>span{background:#3a2e68;color:#ffe29a;border:1px solid #6854a2}
+.focus-panel{background:linear-gradient(110deg,#242047,#17384a);border-color:#62549a}
+.focus-symbol{background:#3c2d70;color:#ffe29a}
+.material-hero{background:linear-gradient(112deg,#2b1e52,#17344c 65%,#15483f);border-color:#7761b7}
+.material-kpi{background:linear-gradient(145deg,#211e43,#14263e);border-color:#51467f}
+.material-kpi strong{color:#ffe29a}
+.allocation-donut{filter:drop-shadow(0 0 14px #8c6bdb55)}
+.insight-stat strong{color:#7debd1}
+a{color:#78e7ff}
+.page-section{animation:quest-enter .25s ease-out}
+@keyframes quest-enter{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.page-section{animation:none}}
+
+
+/* CORREÇÃO DE LAYOUT: mantém a navegação lateral fixa sem empurrar o conteúdo */
+.sidebar{
+  position:fixed !important;
+  inset:0 auto 0 0 !important;
+  width:252px;
+  height:100vh;
+  overflow-y:auto;
+  z-index:50;
+}
+.workspace{
+  position:relative !important;
+  margin-left:252px !important;
+  min-height:100vh;
+  width:calc(100% - 252px);
+}
+.topbar{
+  position:sticky !important;
+  top:0;
+  z-index:40;
+}
+@media(max-width:900px){
+  .sidebar{width:230px}
+  .workspace{margin-left:230px !important;width:calc(100% - 230px)}
+}
+@media(max-width:700px){
+  .sidebar{width:270px;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .workspace{margin-left:0 !important;width:100%}
+}
+
+.add-select-option{display:inline-block!important;width:auto!important;margin-bottom:4px}.material-item-actions{flex-wrap:wrap}
+
+/* Crônicas do Patrimônio */
+.chronicle-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1.4fr .8fr;gap:20px;min-height:255px;padding:30px 34px;border:1px solid #51436f;border-radius:22px;background:radial-gradient(ellipse at 80% 45%,rgba(137,91,191,.32),transparent 42%),linear-gradient(115deg,#17182d 0%,#29203e 58%,#35264a 100%);color:#f4ecff;box-shadow:0 16px 40px rgba(10,8,24,.22)}
+.chronicle-hero-copy{position:relative;z-index:2}.chronicle-hero .eyebrow{color:#c8a9f1;letter-spacing:.16em}.chronicle-kicker{margin-top:22px;font-size:12px;font-weight:800;letter-spacing:.32em;color:#d6c2ef}.chronicle-hero h2{margin:0;font-family:Georgia,serif;font-size:clamp(42px,6vw,68px);line-height:1;color:#fff0d3;letter-spacing:.02em;text-shadow:0 4px 18px #0b0819}.chronicle-hero p{max-width:570px;color:#d8d0e5;font-size:14px;line-height:1.65}.chronicle-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chronicle-meta span{border:1px solid #76628d;border-radius:99px;padding:6px 10px;color:#e7d9f8;font-size:9px;font-weight:800;letter-spacing:.08em;background:#ffffff0b}
+.chronicle-hero-art{position:relative;min-height:190px;display:grid;place-items:center}.chronicle-orbit{position:absolute;width:190px;height:190px;border:1px solid #b59ad055;border-radius:50%;transform:rotate(-28deg) scaleY(.42)}.orbit-two{width:240px;height:240px;transform:rotate(35deg) scaleY(.42);border-color:#d8b97c66}.chronicle-seal{width:132px;height:132px;border:2px solid #d7bb83;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#f1d7a2;background:radial-gradient(circle,#55406f,#211a34 72%);box-shadow:0 0 0 8px #d8bb8315,0 0 45px #b78be755;font-size:26px}.chronicle-seal b{font: bold 36px Georgia,serif;line-height:1}.chronicle-seal small{font-size:8px;letter-spacing:.3em;margin-top:5px}.chronicle-spark{position:absolute;color:#f2d59a;font-size:22px}.spark-one{top:18%;right:18%}.spark-two{bottom:15%;left:18%}
+.chronicle-issuebar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;margin:18px 0;border:1px solid var(--border);border-radius:16px;background:var(--panel)}.chronicle-issuebar h3{margin:3px 0;font-family:Georgia,serif;font-size:21px}.chronicle-issuebar p{margin:0;color:var(--muted);font-size:12px}.chronicle-status{white-space:nowrap;border:1px solid #8d75b355;border-radius:99px;padding:7px 11px;color:#a88bd1;font-size:9px;font-weight:900;letter-spacing:.1em}.chronicle-status i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#b79ade;box-shadow:0 0 10px #b79ade}
+.chronicle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.chronicle-card{min-width:0;padding:19px;border:1px solid var(--border);border-radius:17px;background:var(--panel);box-shadow:0 5px 18px rgba(15,12,30,.05)}.chronicle-feature{background:linear-gradient(145deg,#29213e,#211e35);color:#f5edff;border-color:#51416d}.chronicle-wide{grid-column:1/-1}.chronicle-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.1em}.chronicle-feature .chronicle-card-top{color:#d6c6e9}.chronicle-tag{border:1px solid currentColor;border-radius:99px;padding:4px 7px;font-size:8px;opacity:.8}.chronicle-card h3{margin:13px 0 7px;font-family:Georgia,serif;font-size:21px}.chronicle-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}.chronicle-feature p{color:#d5cadd}.chronicle-feature-art{position:relative;display:grid;place-items:center;height:110px;margin-top:14px;border-radius:12px;background:radial-gradient(circle at 50% 70%,#76548e,#312344 65%,#201a30);font-size:64px;color:#e7c992}.chronicle-feature-art span{position:absolute;right:22%;top:12%;font-size:24px;color:#f6dba7}.chronicle-foot{margin-top:13px;color:#d6b986;font-size:9px;font-weight:900;letter-spacing:.13em}.chronicle-icon-art{display:grid;place-items:center;height:86px;margin-top:14px;border-radius:12px;font-size:48px}.fii-art{background:linear-gradient(120deg,#173b45,#285d65);color:#b7e1db}.cdb-art{background:linear-gradient(120deg,#49371d,#806036);color:#f0d49a}.chronicle-meter{display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:8px;letter-spacing:.08em;color:var(--muted)}.chronicle-meter b{color:var(--text)}
+.chronicle-climate{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin-top:12px}.climate-symbol{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#594a75,#302640);font-size:34px;color:#f3d99e}.climate-climate h3{margin-top:0}.climate-stats{display:flex;gap:8px}.climate-stats span{display:flex;flex-direction:column;padding:9px 11px;border-radius:10px;background:var(--surface);min-width:78px}.climate-stats b{font-size:11px}.climate-stats small{font-size:8px;color:var(--muted)}.chronicle-mission-list{display:grid;gap:0;margin-top:10px}.chronicle-mission-list div{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border);font-size:12px}.chronicle-mission-list i{font-style:normal;color:#a68acb;font-weight:900}.chronicle-mission-list span{flex:1}.chronicle-mission-list b{font-size:9px;color:var(--muted);letter-spacing:.1em}.chronicle-disclaimer{margin:14px 0;padding:13px 15px;border:1px solid #9b83504a;border-radius:12px;background:#a88b3210;color:var(--muted);font-size:11px;line-height:1.6}.chronicle-empty{display:flex;gap:13px;align-items:center;padding:17px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)}.chronicle-empty>span{font-size:28px}.chronicle-empty b{color:var(--text);font-size:13px}.chronicle-empty p{margin:4px 0 0;font-size:11px;line-height:1.5}
+@media(max-width:760px){.chronicle-hero{grid-template-columns:1fr;padding:24px}.chronicle-hero-art{position:absolute;right:-22px;bottom:-35px;opacity:.38;width:190px;pointer-events:none}.chronicle-hero-copy{max-width:100%}.chronicle-grid{grid-template-columns:1fr}.chronicle-wide{grid-column:auto}.chronicle-issuebar{align-items:flex-start;flex-direction:column}.chronicle-climate{grid-template-columns:auto 1fr}.climate-stats{grid-column:1/-1;flex-wrap:wrap}.chronicle-meta{max-width:75%}}
+
+.chronicle-data-note{margin-top:14px;padding:11px 13px;border-radius:10px;background:var(--surface);color:var(--muted);font-size:11px;line-height:1.65}.chronicle-card p b{color:var(--text)}.chronicle-feature p b{color:#f0d8a9}.chronicle-sources{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;padding:14px 16px;border:1px solid var(--border);border-radius:13px;background:var(--panel);font-size:11px}.chronicle-sources b{width:100%;font-size:12px}.chronicle-sources a{color:var(--accent,#9a7bc5);text-decoration:none}.chronicle-sources a:hover{text-decoration:underline}
+
+.chronicle-archive{margin:18px 0;padding:17px 18px}.chronicle-archive-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}.chronicle-archive-heading h3{margin:4px 0;font-family:Georgia,serif;font-size:20px}.chronicle-archive-heading p{margin:0;color:var(--muted);font-size:11px}.chronicle-archive-count{white-space:nowrap;border-radius:99px;padding:7px 10px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:800}.chronicle-archive-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chronicle-archive-item{border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--surface);color:var(--text);font:inherit;font-size:11px;cursor:pointer}.chronicle-archive-item small{display:block;margin-top:3px;color:var(--muted);font-size:8px;letter-spacing:.08em}.chronicle-archive-item.active{border-color:#a78acb;background:#9d7bc51b;box-shadow:inset 0 0 0 1px #a78acb55}.chronicle-archive-note{margin-top:12px;color:var(--muted);font-size:10px;line-height:1.5}
+.treasury-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 28px;margin-bottom:16px;border:1px solid #8b6a36;border-radius:18px;background:radial-gradient(circle at 85% 20%,#c296432e,transparent 30%),linear-gradient(120deg,#21172d,#34223e 58%,#21172d);color:#f7edda}.treasury-hero h2{font: bold 30px Georgia,serif;margin:5px 0}.treasury-hero p{color:#d5c7ad;margin:0}.treasury-seal{width:84px;height:84px;border:1px solid #c39a4e;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:30px;color:#e8c77f;flex:none}.treasury-seal small{font-size:9px;letter-spacing:2px}.treasury-toolbar{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px;padding:16px}.treasury-toolbar label{display:block;font-size:12px;margin-bottom:5px}.treasury-toolbar input{min-width:180px}.treasury-actions{display:flex;gap:8px}.treasury-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.treasury-stat{background:#111f30;border:1px solid #294057;border-radius:13px;padding:15px}.treasury-stat span{display:block;color:#9aabba;font-size:12px}.treasury-stat b{display:block;margin-top:6px;font-size:20px;font-variant-numeric:tabular-nums}.treasury-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.treasury-panel-head h3{margin:3px 0;font: bold 19px Georgia,serif}.treasury-panel-head p,.treasury-footnote{margin:0;color:#9aabba;font-size:12px}.treasury-live{font-size:10px;color:#42d392;white-space:nowrap}.treasury-grid-wrap{overflow:auto;border:1px solid #26384a;border-radius:10px}.treasury-grid{width:100%;min-width:820px;border-collapse:separate;border-spacing:0;font-size:13px}.treasury-grid th{background:#292438;color:#e6d3a9;text-align:left;font-size:11px;padding:10px;border-bottom:1px solid #4b3c51}.treasury-grid td{padding:5px;border-bottom:1px solid #26384a;background:#0e1a29}.treasury-grid input,.treasury-grid select{width:100%;min-width:90px;border:1px solid transparent;background:transparent;padding:8px 7px;border-radius:6px;color:#eaf1f8;font:inherit}.treasury-grid input:focus,.treasury-grid select:focus{outline:2px solid #c59b52;background:#182638}.treasury-grid input[type=number]{text-align:right;min-width:100px}.treasury-delete{border:0;background:transparent;color:#ff9999;cursor:pointer}.treasury-footnote{margin-top:10px}.treasury-import{margin-top:16px}.treasury-import-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.treasury-file-label{padding:10px 14px;border:1px solid #9c7a42;border-radius:9px;color:#e8c77f;background:#292438;cursor:pointer;font-size:13px}.treasury-import-row select{min-width:220px}.treasury-count{font-size:11px;color:#9aabba}.treasury-archive-view{max-height:460px;overflow:auto;border:1px solid #26384a;border-radius:10px}.treasury-archive-table{border-collapse:collapse;min-width:100%;font-size:11px;white-space:nowrap}.treasury-archive-table th,.treasury-archive-table td{padding:6px 9px;border:1px solid #26384a;text-align:left}.treasury-archive-table th{background:#292438;color:#e6d3a9;position:sticky;top:0}.treasury-empty{padding:22px;text-align:center;color:#9aabba;font-size:13px}@media(max-width:800px){.treasury-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.treasury-toolbar{align-items:stretch;flex-direction:column}.treasury-hero h2{font-size:24px}}
+/* Ajuste responsivo de largura, sem alterar o desenho original */
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+.workspace{width:calc(100% - 230px);min-width:0}
+main{width:100%;max-width:none;margin:0;box-sizing:border-box}
+body.sidebar-collapsed .workspace{width:calc(100% - 76px)}
+body.sidebar-collapsed main{width:100%}
+@media(max-width:800px){.workspace{width:calc(100% - 230px)}}
+@media(max-width:700px){.workspace,body.sidebar-collapsed .workspace{width:100%}}
+
+/* GUILDA UI — acabamento profissional e navegação adaptável */
+:root{--sidebar-expanded:238px;--sidebar-collapsed:76px}
+html,body{width:100%;min-width:320px;overflow-x:hidden}
+.app-shell{width:100%;min-height:100vh}
+.sidebar{
+ position:fixed!important;left:0!important;top:0!important;bottom:0!important;
+ width:var(--sidebar-expanded)!important;height:100dvh!important;
+ padding:22px 13px 16px!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;
+ overflow-x:visible!important;overflow-y:auto!important;
+ z-index:100!important;transition:width .22s cubic-bezier(.2,.75,.25,1),padding .22s ease!important;
+ scrollbar-width:thin;scrollbar-color:#344a60 transparent
+}
+.workspace{
+ margin-left:var(--sidebar-expanded)!important;
+ width:calc(100% - var(--sidebar-expanded))!important;
+ min-width:0!important;max-width:none!important;
+ transition:margin-left .22s cubic-bezier(.2,.75,.25,1),width .22s cubic-bezier(.2,.75,.25,1)!important
+}
+.workspace>main{width:100%!important;max-width:none!important;margin:0 auto!important;box-sizing:border-box}
+.sidebar .brand{display:flex;align-items:center;gap:11px;min-width:0;margin-bottom:23px}
+.sidebar .brand>div:last-child{min-width:0}
+.sidebar .brand b,.sidebar .brand span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-nav{display:flex;flex-direction:column;gap:7px;width:100%;min-width:0}
+.side-nav button{
+ width:100%;min-width:0;min-height:48px;display:flex;align-items:center;gap:12px;
+ padding:10px 11px!important;border-radius:12px!important;box-sizing:border-box;
+ text-align:left;transition:background .16s ease,border-color .16s ease,transform .16s ease!important
+}
+.side-nav button>span:nth-child(2){flex:1;min-width:0;line-height:1.3;white-space:normal}
+.nav-icon{
+ width:27px!important;height:27px!important;min-width:27px;flex:0 0 27px;
+ display:grid!important;place-items:center!important;
+ color:#c4b0e8!important;font-size:0!important;line-height:1!important
+}
+.nav-icon svg{
+ display:block!important;width:19px!important;height:19px!important;
+ stroke:currentColor!important;fill:none!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;overflow:visible
+}
+.side-nav button.active .nav-icon{color:#f0d28c!important}
+.side-nav button:hover .nav-icon{color:#e3d0ff!important}
+.nav-pill{flex:none}
+.sidebar-edge-grip{
+ position:absolute!important;right:-12px!important;top:92px!important;
+ width:24px!important;height:42px!important;padding:0!important;margin:0!important;
+ display:grid!important;place-items:center!important;
+ border:1px solid #344a60!important;border-left:0!important;border-radius:0 8px 8px 0!important;
+ background:#111f30!important;color:#b7c7dc!important;
+ box-shadow:4px 2px 12px #0003!important;z-index:120!important;cursor:pointer;
+ opacity:.78;transition:opacity .15s ease,background .15s ease,color .15s ease!important
+}
+.sidebar-edge-grip:hover{opacity:1;background:#1b3045!important;color:#f0d28c!important}
+.sidebar-edge-grip svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease}
+body.sidebar-collapsed .sidebar{width:var(--sidebar-collapsed)!important;padding:20px 9px 14px!important}
+body.sidebar-collapsed .workspace{margin-left:var(--sidebar-collapsed)!important;width:calc(100% - var(--sidebar-collapsed))!important}
+body.sidebar-collapsed .sidebar .brand{justify-content:center;margin:0 0 22px;padding:0}
+body.sidebar-collapsed .sidebar .brand>div:last-child,
+body.sidebar-collapsed .sidebar .side-label,
+body.sidebar-collapsed .sidebar .side-nav button>span:not(.nav-icon),
+body.sidebar-collapsed .sidebar .sidebar-foot>div:not(.status-dot){display:none!important}
+body.sidebar-collapsed .sidebar .brand-mark{margin:0 auto}
+body.sidebar-collapsed .side-nav{gap:8px}
+body.sidebar-collapsed .side-nav button{justify-content:center;gap:0;padding:10px 6px!important;min-height:46px}
+body.sidebar-collapsed .side-nav button>span.nav-icon{margin:0!important}
+body.sidebar-collapsed .sidebar-edge-grip svg{transform:rotate(180deg)}
+body.sidebar-collapsed .sidebar-foot{justify-content:center;padding:12px 0}
+.topbar{width:100%;box-sizing:border-box}
+@media(max-width:760px){
+ .sidebar{width:min(286px,86vw)!important;transform:translateX(-105%)!important;box-shadow:16px 0 42px #0007!important}
+ .sidebar.open{transform:translateX(0)!important}
+ .sidebar-edge-grip{display:none!important}
+ .workspace,body.sidebar-collapsed .workspace{margin-left:0!important;width:100%!important}
+ body.sidebar-collapsed .sidebar{width:min(286px,86vw)!important;transform:translateX(-105%)!important}
+ body.sidebar-collapsed .sidebar.open{transform:translateX(0)!important}
+ .workspace>main{padding-left:16px!important;padding-right:16px!important}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.workspace,.sidebar-edge-grip svg{transition:none!important}}
+
+/* Tesouro: arquivo histórico em formato de sistema financeiro */
+.treasury-import{padding:22px!important;overflow:hidden}
+.treasury-import .treasury-import-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0}
+.treasury-import .treasury-import-row label{font-weight:700;color:var(--ink)}
+.treasury-import select{min-width:220px;max-width:100%;padding:11px 14px}
+.treasury-archive-view{border:0!important;border-radius:0!important;overflow:visible!important;background:transparent!important;padding:0!important}
+.treasury-history-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 0 14px;border-bottom:1px solid var(--line)}
+.treasury-history-top h3{margin:5px 0;font-size:clamp(22px,3vw,29px);color:var(--ink)}
+.treasury-history-top p{margin:0;color:var(--muted);font-size:12px}
+.treasury-history-badge,.treasury-history-count{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:11px;white-space:nowrap}
+.treasury-history-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.treasury-history-metric{padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.treasury-history-metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.treasury-history-metric strong{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.treasury-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.treasury-history-card{min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--card);overflow:hidden}
+.treasury-history-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 15px;border-bottom:1px solid var(--line);background:var(--card2)}
+.treasury-history-card-head h4{margin:0;color:var(--ink);font-size:14px}
+.treasury-history-card-head p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.treasury-record-list{padding:4px 14px}
+.treasury-record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.treasury-record:last-child{border-bottom:0}
+.treasury-record-main{min-width:0;display:flex;flex-direction:column;gap:4px}
+.treasury-record-main strong{font-size:12px;color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+.treasury-record-main small{font-size:10px;color:var(--muted)}
+.treasury-record-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.treasury-record-side b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.treasury-record-status{font-size:9px;font-weight:700;padding:3px 7px;border-radius:20px}
+.treasury-record-status.is-paid{background:#153d31;color:#8ce0b7}
+.treasury-record-status.is-pending{background:#3b3020;color:#e7c47e}
+.treasury-history-empty{padding:18px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.treasury-history-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.treasury-import{padding:15px!important}.treasury-history-top{flex-direction:column}.treasury-history-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.treasury-history-metric strong{font-size:15px}}
+
+.treasury-entry-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;margin:14px 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--card2)}
+.treasury-entry-form label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:650;color:var(--muted)}
+.treasury-entry-form input,.treasury-entry-form select{width:100%;min-width:0;min-height:40px;padding:9px 11px;box-sizing:border-box}
+.treasury-entry-form button{align-self:end;min-height:40px;white-space:nowrap}
+.treasury-entry-list{display:flex;flex-direction:column;gap:8px}
+.treasury-entry-card{display:grid;grid-template-columns:100px minmax(0,1fr) auto auto 34px;align-items:center;gap:13px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.treasury-entry-kind{font-size:11px;font-weight:750;color:var(--muted)}
+.treasury-entry-card.is-income .treasury-entry-kind,.treasury-entry-card.is-income .treasury-entry-value{color:#64d6aa}
+.treasury-entry-card.is-expense .treasury-entry-kind{color:#d5b47b}
+.treasury-entry-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.treasury-entry-info strong{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.treasury-entry-info span{font-size:10px;color:var(--muted)}
+.treasury-entry-value{font-size:13px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.treasury-entry-delete{width:30px;height:30px;padding:0;border-radius:8px;background:transparent!important;border:1px solid var(--border)!important;color:var(--muted)!important;box-shadow:none!important}
+.treasury-entry-delete:hover{color:#ffb0b0!important;border-color:#a45a5a!important}
+.treasury-entry-empty{padding:22px;text-align:center;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.treasury-entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}.treasury-entry-card{grid-template-columns:1fr auto;gap:8px}.treasury-entry-kind{grid-column:1}.treasury-entry-info{grid-column:1}.treasury-entry-value{grid-column:2;grid-row:1}.treasury-entry-card .treasury-record-status{grid-column:1}.treasury-entry-delete{grid-column:2;grid-row:2}}
+@media(max-width:480px){.treasury-entry-form{grid-template-columns:1fr}.treasury-entry-form button{width:100%}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">✦</div><div><b>GUILDA DO PATRIMÔNIO</b><span>CRÔNICAS DO PATRIMÔNIO · TEMPORADA I</span></div></div>
+
+  <div class="side-label">SALÃO PRINCIPAL</div>
+  <nav class="side-nav">
+    <button class="active" data-tab="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-7h6v7"/></svg></span><span>Visão geral</span></button>
+    <button data-tab="assets"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 5h18v3H3zM12 8v12M8 13h1m6 0h1"/></svg></span><span>Ativos e patrimônio</span></button>
+    <button data-tab="material"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5M8 17h3"/></svg></span><span>Patrimônio material</span></button>
+    <button data-tab="radar"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5M12 12l-5 5"/></svg></span><span>Mercado & histórico</span><span class="nav-pill">FIIs</span></button>
+    <button data-tab="treasury"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 9 9-6 9 6H3ZM5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M2 18h20"/></svg></span><span>Tesouro da Guilda</span><span class="nav-pill">CASA</span></button>
+    <button data-tab="chronicles"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6m-6 4h6m-6 4h4M4 6v14"/></svg></span><span>Crônicas do Patrimônio</span><span class="nav-pill">MENSAL</span></button>
+    <button data-tab="projections"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19 10 13l4 3 6-9M14 7h6v6"/></svg></span><span>Projeções</span></button>
+    <button data-tab="evolution"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 15 3-6 5 4"/></svg></span><span>Central de evolução</span></button>
+    <button data-tab="reports"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V4h16v16zM8 16v-4m4 4V8m4 8v-6"/></svg></span><span>Relatórios</span></button>
+  </nav>
+  <div class="side-label side-label-bottom">ORDEM DA GUILDA</div>
+  <nav class="side-nav"><button data-tab="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 15 2 1-2 3-2-1-2 1v2h-4v-2l-2-1-2 1-2-3 2-1v-2l-2-1 2-3 2 1 2-1V7h4v2l2 1 2-1 2 3-2 1z"/></svg></span><span>Configurações</span></button></nav>
+  <div class="sidebar-foot"><div class="status-dot"></div><div><b>Painel pessoal</b><span>Dados neste navegador</span></div></div>
+<button id="sidebarEdgeGrip" class="sidebar-edge-grip" type="button" aria-label="Recolher menu" title="Recolher menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+</aside>
+<div class="workspace">
+<header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button><div><div class="eyebrow">✧ CENTRAL DE COMANDO · STATUS DA JORNADA</div><h1 id="pageTitle">Visão geral</h1></div><div class="topbar-right"><span class="live-indicator"></span><span>Ambiente pessoal</span><span class="top-date" id="todayLabel"></span></div></header>
+<main>
+  <div class="notice"><b>Nota de dados:</b> cotações de FIIs dependem da Brapi e podem ter atraso. CDBs devem ser atualizados com saldo, taxa e vencimento informados pelo banco. O painel não substitui extratos nem garante rentabilidade.</div>
+
+  <section id="dashboard" class="page-section">
+    <div class="welcome-strip">
+      <div><div class="eyebrow">✦ QUEST PRINCIPAL · CONSTRUIR LIBERDADE</div><h2>Suba de nível. Fortaleça seu patrimônio.</h2><p>Cada aporte é experiência acumulada. Organize seus ativos, conquiste metas e acompanhe a evolução da sua build financeira.</p></div>
+      <div class="welcome-icon" aria-hidden="true">🛡️</div>
+    </div>
+    <div class="quick-actions" aria-label="Acessos rápidos">
+      <button class="quick-action" data-tab="assets"><span>➕</span><b>Cadastrar ativo</b><small>FII ou CDB</small></button>
+      <button class="quick-action" data-tab="radar"><span>🔎</span><b>Ver mercado</b><small>Preços e histórico</small></button>
+      <button class="quick-action" data-tab="projections"><span>🚀</span><b>Simular futuro</b><small>Projeções</small></button>
+      <button class="quick-action" data-tab="reports"><span>🧾</span><b>Ver relatórios</b><small>Aportes e dividendos</small></button>
+    </div>
+    <div class="quest-hud"><span>⚔️ STATUS DO JOGADOR</span><b>CLASSE: ESTRATEGISTA</b><span>XP = constância + aportes</span><span>LOOT = patrimônio acumulado</span></div>
+    <div class="grid">
+      <div class="card kpi kpi-primary"><div class="kpi-label"><span class="kpi-icon">🏦</span><small>Patrimônio cadastrado</small></div><strong id="total">R$ 0,00</strong><span class="small">FIIs + renda fixa + patrimônio material</span></div>
+      <div class="card kpi"><div class="kpi-label"><span class="kpi-icon">🏢</span><small>Valor em FIIs</small></div><strong id="fiiTotal">R$ 0,00</strong><span class="small" id="fiiCount">0 fundos</span></div>
+      <div class="card kpi"><div class="kpi-label"><span class="kpi-icon">🛡️</span><small>Saldo informado em CDBs</small></div><strong id="cdbTotal">R$ 0,00</strong><span class="small">Atualize pelo Nubank</span></div>
+      <div class="card kpi"><div class="kpi-label"><span class="kpi-icon">💰</span><small>Dividendos cadastrados</small></div><strong id="divTotal">R$ 0,00</strong><span class="small">Histórico informado</span></div>
+    </div>
+
+    <div class="insight-grid">
+      <div class="insight-panel">
+        <h3>🧩 Build patrimonial · distribuição</h3>
+        <div class="note">Composição dos ativos cadastrados, considerando os valores atuais informados.</div>
+        <div class="allocation-layout">
+          <div class="allocation-donut" id="allocationDonut" role="img" aria-label="Gráfico de distribuição patrimonial"></div>
+          <div class="allocation-legend" id="allocationLegend"></div>
+        </div>
+      </div>
+      <div class="insight-panel">
+        <h3>💎 Loot recorrente · dividendos e rendimentos</h3>
+        <div class="note">Dividendos e rendimentos que você registrou manualmente.</div>
+        <div class="insight-stats">
+          <div class="insight-stat"><small>Este mês</small><strong id="divThisMonth">R$ 0,00</strong></div>
+          <div class="insight-stat"><small>Este ano</small><strong id="divThisYear">R$ 0,00</strong></div>
+        </div>
+        <div class="note" style="margin-top:12px">Os valores dependem dos lançamentos em “Registrar movimentação”.</div>
+      </div>
+    </div>
+    <div class="insight-panel" style="margin-top:14px">
+      <div class="row between"><div><h3>Meta patrimonial</h3><div class="note">Defina um objetivo e acompanhe sua evolução.</div></div><span class="tag" id="goalPercent">0%</span></div>
+      <div class="goal-row"><label for="goalTarget">Meta principal (R$) · valor inicial editável</label><input id="goalTarget" type="number" min="1" step="1000" value="100000"><button id="saveGoal" class="secondary" type="button">Atualizar meta</button></div>
+      <div class="goal-track"><div class="goal-fill" id="goalFill"></div></div>
+      <div class="row between"><span class="note" id="goalCurrent">Patrimônio atual: R$ 0,00</span><b id="goalRemaining">Faltam R$ 100.000,00</b></div>
+    </div>
+    <div class="focus-panel">
+      <div class="focus-symbol">🧭</div>
+      <div class="focus-copy"><b>Seu próximo passo</b><p>Comece cadastrando seus investimentos em <strong>Ativos e patrimônio</strong>. Depois, acompanhe os preços em <strong>Mercado & histórico</strong>.</p></div>
+      <button class="secondary" data-tab="assets">Começar agora →</button>
+    </div>
+    <h2 class="section"><span class="section-emoji">📈</span> Variação dos FIIs</h2>
+    <div class="panel">
+      <div class="row between"><span class="muted">Última atualização: <b id="lastUpdate">ainda não consultada</b></span><button id="refresh">Atualizar cotações</button></div>
+      <div id="quoteStatus" class="note" style="margin-top:8px">Configure seu token Brapi na aba Configurações para habilitar a consulta automática.</div>
+      <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>FII</th><th class="num">Cotas</th><th class="num">Preço</th><th class="num">Variação do dia</th><th class="num">Valor posição</th></tr></thead><tbody id="quoteRows"><tr><td colspan="5" class="empty">Nenhum FII cadastrado ainda.</td></tr></tbody></table></div>
+    </div>
+    <h2 class="section"><span class="section-emoji">📊</span> Evolução do patrimônio</h2>
+    <div class="panel"><canvas id="chart" width="1000" height="260"></canvas><div class="note">O gráfico usa os fechamentos mensais que você salvar na aba Relatórios. Sem histórico, ele ficará vazio.</div></div>
+    <h2 class="section"><span class="section-emoji">👀</span> Lista de observação</h2>
+    <div class="panel"><div class="row between"><div><b>MXRF11 · KNCR11 · BTLG11 · XPML11</b><div class="note">Acompanhar sem considerar como patrimônio até registrar compras.</div></div><span class="tag warn">Ainda não comprados</span></div></div>
+  </section>
+
+  <section id="assets" class="page-section hidden">
+    <h2 class="section"><span class="section-emoji">🏢</span> Posições de FIIs cadastradas</h2>
+    <div class="panel">
+      <div class="formgrid fii-formgrid">
+        <div><label for="ticker">Fundo imobiliário</label><select id="ticker"><option value="">Selecione um FII</option><option value="MXRF11">MXRF11 — Maxi Renda</option><option value="KNCR11">KNCR11 — Kinea Rendimentos Imobiliários</option><option value="BTLG11">BTLG11 — BTG Pactual Logística</option><option value="XPML11">XPML11 — XP Malls</option></select></div>
+        <div><label for="shares">Quantidade de cotas</label><input id="shares" type="number" min="0" step="1" placeholder="0"></div>
+        <div><label for="avgPrice">Preço médio por cota (R$)</label><input id="avgPrice" type="number" min="0" step="0.01" placeholder="0,00"></div>
+        <div><label for="buyDate">Data da compra</label><input id="buyDate" type="date" required></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="saveFii">Salvar FII</button><span class="note">Cada compra gera um lançamento independente, mesmo quando o ticker já existe. O resumo de mercado agrupa as cotas por ticker, mas o histórico mantém cada compra separada.</span></div>
+      <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Ticker</th><th>Data da compra</th><th class="num">Cotas</th><th class="num">Preço médio</th><th class="num">Preço atual</th><th class="num">Valor atual</th><th></th></tr></thead><tbody id="fiiRows"></tbody></table></div>
+    </div>
+    <h2 class="section"><span class="section-emoji">🛡️</span> Cadastrar renda fixa</h2>
+    <div class="panel">
+      <div class="formgrid">
+        <div><label for="cdbName">Instituição / nome</label><select id="cdbName"><option value="" selected disabled>Selecione uma caixinha</option><option value="Nubank / Caixinha Ultravioleta">Nubank / Caixinha Ultravioleta</option><option value="Nubank / 13º e Férias">Nubank / 13º e Férias</option><option value="Nubank / Reserva Salário">Nubank / Reserva Salário</option></select></div>
+        <div><label for="cdbBalance">Saldo atual informado (R$)</label><input id="cdbBalance" type="number" min="0" step="0.01" placeholder="0,00"></div>
+        <div><label for="cdbRate">Taxa (% do CDI ou % a.a.)</label><input id="cdbRate" placeholder="Ex.: 100% CDI"></div>
+        <div><label for="cdbMaturity">Vencimento</label><input id="cdbMaturity" type="date"></div>
+        <div><label for="cdbLiquidity">Liquidez</label><select id="cdbLiquidity"><option>Diária</option><option>No vencimento</option><option>Outra / não sei</option></select></div>
+        <div><label for="cdbNotes">Observações</label><input id="cdbNotes" placeholder="Aplicação, carência etc."></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="saveCdb">Salvar CDB</button><span class="note">Selecione a caixinha e informe o saldo exibido no Nubank. Atualize quando desejar.</span></div>
+      <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Produto</th><th class="num">Saldo</th><th>Taxa</th><th>Vencimento</th><th>Liquidez</th><th></th></tr></thead><tbody id="cdbRows"></tbody></table></div>
+    </div>
+    <h2 class="section"><span class="section-emoji">🧮</span> Venda de cotas</h2>
+    <div class="panel"><div class="formgrid"><div><label for="tradeTicker">FII</label><select id="tradeTicker"><option value="MXRF11">MXRF11</option><option value="KNCR11">KNCR11</option><option value="BTLG11">BTLG11</option><option value="XPML11">XPML11</option></select></div><div><label for="tradeType">Operação</label><select id="tradeType"><option value="venda" selected>Venda</option></select></div><div><label for="tradeDate">Data</label><input id="tradeDate" type="date"></div><div><label for="tradeQty">Quantidade de cotas</label><input id="tradeQty" type="number" min="1" step="1"></div><div><label for="tradePrice">Preço por cota (R$)</label><input id="tradePrice" type="number" min="0.01" step="0.01"></div></div><button id="saveTrade" style="margin-top:12px">Registrar operação</button><p class="note">As compras são registradas exclusivamente no cadastro de FIIs acima. Use esta área apenas para registrar vendas. O sistema reduz as cotas disponíveis sem misturar os lançamentos de compra. Corretagem não incluída.</p></div>
+    <h2 class="section"><span class="section-emoji">💸</span> Outras movimentações da carteira</h2>
+    <div class="panel"><p class="note">Compras e vendas lançadas em “Compra e venda de cotas” já entram automaticamente no histórico. Use este formulário para aportes, retiradas, dividendos e juros — não repita a mesma compra aqui.</p>
+      <div class="formgrid">
+        <div><label for="eventType">Tipo</label><select id="eventType"><option value="aporte">Aporte</option><option value="dividendo">Dividendo recebido</option><option value="retirada">Retirada</option><option value="juros">Juros / rendimento de renda fixa</option><option value="provento_previsto">Provento previsto</option></select></div>
+        <div><label for="eventDate">Data</label><input id="eventDate" type="date"></div>
+        <div><label for="eventValue">Valor (R$)</label><input id="eventValue" type="number" min="0.01" step="0.01"></div>
+      </div>
+      <div class="formgrid"><div><label for="eventAsset">Ativo / observação</label><input id="eventAsset" placeholder="Ex.: MXRF11 ou aporte mensal"></div><div><label for="eventNotes">Detalhes</label><input id="eventNotes" placeholder="Opcional"></div></div>
+      <div style="margin-top:12px"><button id="saveEvent">Registrar evento</button></div>
+      <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Data</th><th>Tipo</th><th>Ativo</th><th class="num">Valor</th><th></th></tr></thead><tbody id="eventRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="treasury" class="page-section hidden">
+    <div class="treasury-hero"><div><div class="eyebrow">✦ COFRE DA GUILDA · PLANILHA ORIGINAL</div><h2>O Tesouro da Guilda</h2><p>Planilha Google Sheets original, incorporada para edição.</p></div><div class="treasury-seal">🏦<small>TESOURO</small></div></div>
+    <div class="panel" style="padding:8px;overflow:hidden">
+      <div class="row between" style="gap:12px;padding:8px 10px;flex-wrap:wrap">
+        <div><b>Planilha original · Google Sheets</b><div class="note">Entre na sua conta Google para editar. A edição acontece diretamente na planilha original.</div></div>
+        <a class="button secondary" href="https://docs.google.com/spreadsheets/d/1SIIEamrIr7QTv78LouW8A0zhGEDhpJIj0gEz5yMjJ-s/edit" target="_blank" rel="noopener">Abrir em nova guia ↗</a>
+      </div>
+      <iframe id="guildaOriginalSheets" title="Planilha original do Google Sheets" src="https://docs.google.com/spreadsheets/d/1SIIEamrIr7QTv78LouW8A0zhGEDhpJIj0gEz5yMjJ-s/edit?rm=minimal" style="display:block;width:100%;height:calc(100vh - 245px);min-height:680px;border:0;border-radius:10px;background:#fff" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+    </div>
+  </section>
+
+  <section id="chronicles" class="page-section hidden">
+    <div class="chronicle-hero">
+      <div class="chronicle-hero-copy">
+        <div class="eyebrow">✦ ARQUIVO DA GUILDA · BOLETIM MENSAL</div>
+        <div class="chronicle-kicker">AS CRÔNICAS DO</div>
+        <h2>Patrimônio</h2>
+        <p>O que mudou nos seus FIIs e CDBs. Um resumo visual para entender o cenário sem precisar atravessar páginas de relatórios.</p>
+        <div class="chronicle-meta"><span>🗞️ EDIÇÃO MENSAL</span><span>⚔️ FIIs & RENDA FIXA</span><span>🔎 FATOS E CENÁRIOS</span></div>
+      </div>
+      <div class="chronicle-hero-art" aria-hidden="true"><div class="chronicle-orbit orbit-one"></div><div class="chronicle-orbit orbit-two"></div><div class="chronicle-seal">✦<b>CP</b><small>GUILDA</small></div><span class="chronicle-spark spark-one">✧</span><span class="chronicle-spark spark-two">✦</span></div>
+    </div>
+    <div class="chronicle-issuebar"><div><span class="eyebrow">EDIÇÃO Nº 01 · DEZEMBRO 2026</span><h3 id="chronicleIssueTitle">O mapa do mercado no fim de 2026</h3><p id="chronicleIssueDate">Fechamento editorial: 28/12/2026 · Dados de mercado conforme datas indicadas em cada seção</p></div><span class="chronicle-status"><i></i> EDIÇÃO PUBLICADA</span></div>
+    <div class="chronicle-grid">
+      <article class="chronicle-card chronicle-feature">
+        <div class="chronicle-card-top"><span>📯 DESTAQUE DO MÊS</span><span class="chronicle-tag">EDITORIAL</span></div>
+        <div class="chronicle-feature-art">🏰<span>✦</span></div>
+        <h3>Juros altos pedem seleção, não pressa</h3>
+        <p>O Copom encerrou 2026 mantendo a Selic em 13,75% ao ano. Para os FIIs, juros elevados continuam pressionando avaliações e custo de capital; para CDBs pós-fixados, mantêm o CDI em patamar alto. Isso não elimina riscos de crédito, preço ou liquidez.</p>
+        <div class="chronicle-foot">LEITURA RÁPIDA · CENÁRIO DE DEZEMBRO</div>
+      </article>
+      <article class="chronicle-card">
+        <div class="chronicle-card-top"><span>🏢 RADAR DE FIIs</span><span class="chronicle-tag">LISTA DE OBSERVAÇÃO</span></div>
+        <div class="chronicle-icon-art fii-art">▥</div>
+        <h3>Quatro fundos no radar</h3>
+        <p><b>MXRF11:</b> relatório divulgado em 02/12 mostrou distribuição de R$ 0,095/cota referente a outubro e ganho de capital em alienações de CRIs. A reserva de correção monetária ficou em R$ 0,0183/cota.<br><b>KNCR11:</b> relatório de novembro apontou carteira de CRIs majoritariamente atrelada ao CDI, taxa média de CDI + 2,03% a.a. e dividendo de R$ 1,00/cota.<br><b>BTLG11:</b> distribuição de R$ 0,81/cota em novembro; vacância física e financeira de 1,1%. Concluiu aquisição de portfólio logístico locado para Amazon e Mercado Livre.<br><b>XPML11:</b> relatório de novembro manteve distribuição de R$ 0,92/cota nos 12 meses até outubro; vacância média reportada de 5,3% em setembro.</p>
+        <div class="chronicle-meter"><span>POSIÇÃO ATUAL</span><b>AINDA NÃO POSSUI COTAS</b></div>
+      </article>
+      <article class="chronicle-card">
+        <div class="chronicle-card-top"><span>💰 COFRE DA GUILDA</span><span class="chronicle-tag">DADOS PENDENTES</span></div>
+        <div class="chronicle-icon-art cdb-art">◈</div>
+        <h3>Seu CDB no Nubank</h3>
+        <p>Sabemos que você mantém dinheiro em CDB/caixinhas do Nubank, mas ainda não temos saldo, percentual do CDI, liquidez e vencimento de cada aplicação cadastrados. Sem esses dados, não é correto estimar rendimento nem confirmar cobertura do FGC por emissor e conglomerado.</p>
+        <div class="chronicle-meter"><span>PRÓXIMO PASSO</span><b>COMPLETAR OS DADOS</b></div>
+      </article>
+      <article class="chronicle-card chronicle-wide">
+        <div class="chronicle-card-top"><span>🌦️ CLIMA DO MERCADO</span><span class="chronicle-tag">DADOS PUBLICADOS</span></div>
+        <div class="chronicle-climate">
+          <div class="climate-symbol">☼</div><div><h3>O cenário econômico em dezembro</h3><p>O Copom manteve a taxa básica em dezembro. O IPCA de novembro acelerou ante outubro e ficou acima do teto da meta em 12 meses. O CDI acumulado de dezembro ainda é parcial na referência consultada.</p></div>
+          <div class="climate-stats"><span><b>13,75%</b><small>Selic meta · 09/12</small></span><span><b>13,65%</b><small>CDI a.a. · 23/12</small></span><span><b>4,82%</b><small>IPCA 12m · nov/26</small></span></div>
+        </div>
+        <div class="chronicle-data-note"><b>CDI:</b> 0,87% acumulado em dezembro até 23/12 (parcial). <b>IPCA:</b> 0,36% em novembro; 4,47% no ano e 4,82% em 12 meses. <b>Focus:</b> mediana de 12,75% para Selic no fim de 2027 — expectativa de mercado, não promessa do Banco Central.</div>
+      </article>
+      <article class="chronicle-card chronicle-wide chronicle-watch">
+        <div class="chronicle-card-top"><span>🧭 PRÓXIMAS MISSÕES</span><span class="chronicle-tag">JANEIRO 2027</span></div>
+        <h3>O que acompanhar no próximo mês</h3>
+        <div class="chronicle-mission-list"><div><i>01</i><span>Relatórios de dezembro, dividendos e qualidade de crédito de MXRF11 e KNCR11</span><b>FIIs DE PAPEL</b></div><div><i>02</i><span>Ocupação, novas locações, aquisições e alavancagem de BTLG11 e XPML11</span><b>FIIs DE TIJOLO</b></div><div><i>03</i><span>Reunião do Copom prevista para 26 e 27/01 e divulgação do IPCA de dezembro em 12/01</span><b>MACRO</b></div><div><i>04</i><span>Completar taxa, saldo, liquidez, vencimento e emissor dos CDBs do Nubank</span><b>RENDA FIXA</b></div></div>
+      </article>
+    </div>
+    <div class="chronicle-archive panel">
+      <div class="chronicle-archive-heading"><div><span class="eyebrow">📚 BIBLIOTECA DA GUILDA</span><h3>Arquivo das edições</h3><p>As cinco edições mais recentes ficam disponíveis para consulta.</p></div><span class="chronicle-archive-count" id="chronicleArchiveCount">1 / 5</span></div>
+      <div class="chronicle-archive-list" id="chronicleArchiveList"><button type="button" class="chronicle-archive-item active">📜 Dezembro 2026 <small>EDIÇÃO ATUAL</small></button></div>
+      <div class="chronicle-archive-note">Quando uma nova edição for publicada, a mais antiga será removida automaticamente do arquivo. Assim mantemos o histórico enxuto.</div>
+    </div>
+    <div class="chronicle-disclaimer">📖 <b>Regra do cronista:</b> fatos confirmados, estimativas e cenários são identificados separadamente. Esta edição é informativa, não uma recomendação automática de compra ou venda. FIIs estão na sua lista de observação, não na carteira efetivamente comprada; o CDB do Nubank ainda precisa de dados completos.</div>
+    <div class="chronicle-sources"><b>📚 Fontes desta edição</b><a href="https://bcb.gov.br/controleinflacao/comunicadoscopom/21352" target="_blank" rel="noopener">Banco Central · decisão do Copom de dezembro</a><a href="https://www.ibge.gov.br/indicadores.html" target="_blank" rel="noopener">IBGE · IPCA de novembro</a><a href="https://www1.folha.uol.com.br/mercado/2026/12/analistas-preveem-inflacao-maior-e-pib-menor-em-2026-na-ultima-pesquisa-focus-do-ano.shtml" target="_blank" rel="noopener">Pesquisa Focus · expectativas de fim de ano</a><a href="https://www.clubefii.com.br/fundo_comunicados_embed?cod=0&cod_neg=MXRF11&id=1399950&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">MXRF11 · relatório gerencial</a><a href="https://www.clubefii.com.br/fundo_comunicados_embed?cod=0&cod_neg=KNCR11&id=1407672&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">KNCR11 · relatório gerencial</a><a href="https://www.clubefii.com.br/fundo_comunicados_embed?cod=0&cod_neg=BTLG11&id=1399248&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">BTLG11 · relatório gerencial</a><a href="https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?cod=0&cod_neg=XPML11&id=1403671&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">XPML11 · relatório gerencial</a></div>
+  </section>
+
+  <section id="material" class="page-section hidden">
+    <div class="material-hero"><div><div class="eyebrow">INVENTÁRIO PESSOAL · BENS, IMÓVEIS & COLECIONÁVEIS</div><h2>Patrimônio material</h2><p>Imóveis, veículos, colecionáveis, eletrônicos e outros bens — registre custo de aquisição e valor estimado atualizado.</p></div><div class="material-hero-art">🎮</div></div>
+    <div class="material-kpis">
+      <article class="material-kpi"><span>Valor estimado</span><strong id="materialTotal">R$ 0,00</strong><small id="materialCount">0 itens</small></article>
+      <article class="material-kpi"><span>Total investido</span><strong id="materialCost">R$ 0,00</strong><small>Quanto vocês pagaram</small></article>
+      <article class="material-kpi"><span>Valorização estimada</span><strong id="materialGain">R$ 0,00</strong><small id="materialGainPct">0% sobre o custo</small></article>
+    </div>
+    <div class="material-columns">
+      <div class="panel material-add-panel">
+        <div class="material-heading"><div><span class="eyebrow">NOVO ITEM</span><h3>Adicionar patrimônio</h3></div><span class="material-plus">＋</span></div>
+        <div class="formgrid material-fields">
+          <div><label for="materialName">Nome do item</label><input id="materialName" placeholder="Ex.: Funko Pop Zoro #2178"></div>
+          <div><label for="materialCategory">Categoria</label><select id="materialCategory"><option>Funko Pop</option><option>Cartas Pokémon</option><option>Games</option><option>Consoles</option><option>Imóveis</option><option>Veículos</option><option>Móveis e equipamentos</option><option>Outros bens</option><option>Outros colecionáveis</option></select></div>
+          <div><label for="materialBuyDate">Data da compra</label><input id="materialBuyDate" type="date"></div>
+          <div><label for="materialQty">Quantidade</label><input id="materialQty" type="number" min="1" step="1" value="1"></div>
+          <div><label for="materialCost">Valor pago por unidade (R$)</label><input id="materialCost" type="number" min="0" step="0.01" placeholder="0,00"></div>
+          <div><label for="materialValue">Valor atual estimado por unidade (R$)</label><input id="materialValue" type="number" min="0" step="0.01" placeholder="0,00"></div>
+          <div><label for="materialCondition">Conservação</label><select id="materialCondition"><option>Lacrado</option><option>Como novo</option><option>Excelente</option><option>Bom</option><option>Regular</option></select></div>
+          <div><label for="materialSource">Link de referência (opcional)</label><input id="materialSource" type="url" placeholder="https://..."></div>
+        </div>
+        <div class="material-notes-row"><input id="materialNotes" placeholder="Detalhes: edição, número, idioma..."><button id="saveMaterial" type="button">Adicionar item</button></div>
+        <p class="material-help">Prefira referências de vendas concluídas. Preço anunciado não é necessariamente preço de venda.</p>
+      </div>
+      <aside class="material-side">
+        <div class="panel material-side-card"><span class="material-side-icon">💎</span><h3>Inventário de vocês</h3><p>Registre a compra e atualize a avaliação quando encontrar um preço de mercado confiável.</p><div class="material-tags"><span>Funko</span><span>Pokémon TCG</span><span>Games</span></div></div>
+        <div class="panel material-side-card alt"><span class="material-side-icon">📈</span><h3>Histórico de valorização</h3><p>Cada atualização guarda a data e o novo valor para formar o histórico do item.</p></div>
+      </aside>
+    </div>
+    <div class="material-list-heading"><div><span class="eyebrow">SEU PATRIMÔNIO</span><h3>Itens cadastrados</h3></div><span class="material-count" id="materialItemsPill">0 itens</span></div>
+    <div id="materialItems" class="material-items"><div class="material-empty"><span>🎒</span><b>Seu patrimônio começa aqui</b><p>Adicione o primeiro item para acompanhar custo e valorização.</p></div></div>
+    <p class="material-disclaimer">Valores estimados não são dinheiro disponível nem garantia de venda. A liquidez pode ser baixa; o valor de venda pode ficar abaixo da estimativa.</p>
+  </section>
+
+
+
+<section id="radar" class="page-section hidden"><h2 class="section"><span class="section-emoji">📈</span> Mercado e histórico dos FIIs</h2><div class="notice">O radar apresenta dados para análise, não prevê o menor preço nem garante retorno. Preço baixo, P/VP abaixo de 1 ou DY alto, isoladamente, não significam compra atrativa.</div><div class="panel"><div class="row between"><div><b>Lista de observação</b><div class="note">MXRF11 · KNCR11 · BTLG11 · XPML11 — não contabilizados como patrimônio.</div></div><button id="refreshRadar">Atualizar radar</button></div><div id="radarStatus" class="note">Configure o token Brapi em Configurações.</div><div id="radarCards" class="grid" style="margin-top:12px"><div class="card">MXRF11</div><div class="card">KNCR11</div><div class="card">BTLG11</div><div class="card">XPML11</div></div>
+<div class="panel" style="margin-top:14px;box-shadow:none">
+<div class="history-heading"><div><h3>Histórico individual por fundo</h3><div class="market-subtitle">Escolha o ativo e o período. O gráfico e a tabela abaixo mostram os fechamentos disponíveis.</div></div></div>
+<div class="history-toolbar" style="margin-top:16px">
+<div><label for="historyTicker">Fundo imobiliário</label><select id="historyTicker"><option value="MXRF11">MXRF11 — Maxi Renda</option><option value="KNCR11">KNCR11 — Kinea Rendimentos Imobiliários</option><option value="BTLG11">BTLG11 — BTG Pactual Logística</option><option value="XPML11">XPML11 — XP Malls</option></select></div>
+<div><label for="historyPeriod">Período</label><select id="historyPeriod"><option value="5d">1 semana</option><option value="1mo">1 mês</option><option value="3mo" selected>3 meses</option></select></div>
+<button id="loadHistory" class="secondary">Atualizar histórico</button>
+</div>
+<div class="grid" style="margin-top:12px">
+<div class="card kpi"><small>Preço mais recente</small><strong id="histPrice">—</strong><span class="small" id="histDate">—</span></div>
+<div class="card kpi"><small>Variação no dia</small><strong id="histDay">—</strong><span class="small">vs. fechamento anterior</span></div>
+<div class="card kpi"><small>Variação na semana</small><strong id="histWeek">—</strong><span class="small">últimos 5 pregões</span></div>
+<div class="card kpi"><small>Média móvel de 20 pregões</small><strong id="histMA">—</strong><span class="small" id="histVsMA">—</span></div>
+</div>
+<div style="margin-top:14px"><canvas id="historyChart" width="1000" height="320"></canvas></div>
+<div class="history-heading" style="margin-top:18px"><h3>Pregões e preços históricos</h3><span id="historyCount" class="tag">0 registros</span></div>
+<div id="historyTableWrap"><table><thead><tr><th>Data</th><th class="num">Fechamento</th><th class="num">Fech. ajustado</th><th class="num">Máxima</th><th class="num">Mínima</th><th class="num">Volume</th></tr></thead><tbody id="historyTableBody"><tr><td colspan="6" class="empty">Aguardando histórico.</td></tr></tbody></table></div>
+<div id="historyEvidence" class="note" style="margin-top:10px">Aguardando consulta. Os dados serão identificados com fonte e data de referência.</div>
+<div id="historyDecision" class="notice" style="margin-top:10px">A análise técnica não substitui avaliação dos fundamentos, riscos e preço justo do fundo.</div>
+</div>
+</div><div class="panel" style="margin-top:12px"><b>Critérios de avaliação</b><p class="note">A versão inicial acompanha preço e variação diária. A análise fundamentalista completa exigirá integrar P/VP, histórico de proventos, relatórios, riscos de crédito, vacância e concentração. Nenhum indicador isolado gera sinal automático de compra.</p></div></section>
+<section id="projections" class="page-section hidden"><h2 class="section">Laboratório de patrimônio</h2><div class="panel"><div class="row between"><b>Taxa básica de juros — Banco Central</b><button id="refreshMacro">Atualizar Selic</button></div><div class="grid" style="margin-top:12px"><div class="card kpi"><small>Meta Selic</small><strong id="selicValue">—</strong><span class="small" id="selicDate">Consultando…</span></div><div class="card kpi"><small>Última consulta</small><strong id="macroUpdated" style="font-size:15px">—</strong></div></div><div id="macroStatus" class="note">Consulta ao Banco Central ao abrir a página e a cada hora enquanto aberta.</div></div><div class="panel" style="margin-top:12px"><b>Parâmetros da simulação</b><div class="formgrid"><div><label>Capital inicial (R$)</label><input id="projInitial" type="number" min="0" value="0"></div><div><label>Aporte mensal (R$)</label><input id="projMonthly" type="number" min="0" value="300"></div><div><label>Prazo (anos)</label><input id="projYears" type="number" min="1" max="50" value="10"></div><div><label>Inflação estimada (% a.a.)</label><input id="projInflation" type="number" min="0" max="30" step=".1" value="4.5"></div><div><label>Cenário conservador (% a.a.)</label><input id="projConservative" type="number" value="7" step=".1"></div><div><label>Cenário intermediário (% a.a.)</label><input id="projModerate" type="number" value="9" step=".1"></div><div><label>Cenário otimista (% a.a.)</label><input id="projOptimistic" type="number" value="11" step=".1"></div></div><div class="row" style="margin-top:12px"><button id="useSelic">Sugerir cenários pela Selic</button><button id="runProjection">Calcular</button><button class="secondary" id="clearProjection" type="button">Limpar dados</button></div><p class="note">Cenários são premissas editáveis, não previsões. Simulação bruta e simplificada, sem IR, taxas ou garantia de retorno. Selic não é CDI nem rentabilidade garantida do CDB.</p></div><div id="projectionResults" class="grid" style="margin-top:12px"></div><div class="panel" style="margin-top:12px"><b>Resumo</b><div id="projectionSummary" class="note">Calcule para visualizar os resultados.</div><p class="note">Renda mensal ilustrativa calculada a 0,4% do patrimônio projetado, apenas como hipótese matemática, não como taxa sustentável garantida.</p></div></section>
+  <section id="evolution" class="page-section hidden">
+    <div class="welcome-strip"><div><div class="eyebrow">✧ SALA DO MESTRE · STATUS DA CAMPANHA</div><h2>Central de evolução patrimonial</h2><p>Seu painel de personagem: metas, rentabilidade, proventos, vencimentos e histórico da jornada.</p></div><div class="welcome-icon">🧭</div></div>
+    <div class="grid"><div class="card kpi"><small>Patrimônio atual</small><strong id="evoTotal">R$ 0,00</strong></div><div class="card kpi"><small>Resultado desde o primeiro fechamento</small><strong id="evoChange">—</strong><span class="small" id="evoChangeNote">Registre fechamentos para calcular</span></div><div class="card kpi"><small>Proventos recebidos</small><strong id="evoIncome">R$ 0,00</strong></div><div class="card kpi"><small>Metas ativas</small><strong id="evoGoalsCount">0</strong></div></div>
+    <h2 class="section">🏆 Quests financeiras · metas editáveis</h2><div class="panel"><div class="formgrid"><div><label for="goalName">Nome da meta</label><input id="goalName" placeholder="Ex.: Reserva de emergência"></div><div><label for="goalAmount">Valor desejado (R$)</label><input id="goalAmount" type="number" min="1" step="100"></div><div><label for="goalDeadline">Prazo desejado</label><input id="goalDeadline" type="date"></div></div><button id="addGoal" style="margin-top:12px">Adicionar meta</button><div id="goalsList" class="goal-list" style="margin-top:14px"></div><p class="note">As metas são totalmente editáveis: altere nome, valor e prazo quando quiser. O progresso usa o patrimônio total cadastrado como referência.</p></div>
+    <h2 class="section">📊 Arena de desempenho · rentabilidade x CDI x IPCA</h2><div class="panel"><div class="formgrid"><div><label for="benchStart">Data inicial da comparação</label><input id="benchStart" type="date"></div><div><label for="benchEnd">Data final</label><input id="benchEnd" type="date"></div><div><label for="benchCdi">CDI acumulado no período (%)</label><input id="benchCdi" type="number" min="0" step="0.01" placeholder="Informe ou atualize"></div><div><label for="benchIpca">IPCA acumulado no período (%)</label><input id="benchIpca" type="number" step="0.01" placeholder="Informe ou atualize"></div></div><button id="saveBench" style="margin-top:12px">Salvar parâmetros</button><div class="grid" style="margin-top:14px"><div class="card"><small>Variação patrimonial observada</small><strong id="realReturn">—</strong><div class="note" id="realReturnNote">Exige fechamentos e movimentações registrados.</div></div><div class="card"><small>Comparação com CDI</small><strong id="vsCdi">—</strong><div class="note">Comparação indicativa com taxa acumulada informada.</div></div><div class="card"><small>Comparação com IPCA</small><strong id="vsIpca">—</strong><div class="note">Retorno real aproximado após inflação.</div></div></div><p class="note">Importante: a variação simples entre fechamentos não é uma TIR/XIRR e pode ser distorcida por aportes e retiradas. CDI/IPCA são informados por você nesta versão; não serão inventados nem confundidos com Selic.</p></div>
+    <h2 class="section">📅 Calendário de drops · proventos</h2><div class="panel"><div class="formgrid"><div><label for="payAsset">Ativo</label><input id="payAsset" placeholder="Ex.: MXRF11"></div><div><label for="payDate">Data prevista de pagamento</label><input id="payDate" type="date"></div><div><label for="payValue">Valor previsto (R$)</label><input id="payValue" type="number" min="0" step="0.01"></div></div><button id="addPay" style="margin-top:12px">Adicionar provento previsto</button><div id="payCalendar" style="margin-top:14px"></div></div>
+    <h2 class="section">⏳ Missões com prazo · alertas de vencimento</h2><div class="panel"><div id="maturityAlerts" class="note">Cadastre vencimentos nos seus CDBs para visualizar os alertas.</div></div>
+    <h2 class="section">📜 Livro de jornada · histórico de movimentações</h2><div class="panel"><div class="row between"><span class="note">Aportes, retiradas, dividendos, juros e operações de compra/venda.</span><button class="secondary" id="exportLedger">Exportar histórico CSV</button></div><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Data</th><th>Movimentação</th><th>Ativo</th><th class="num">Valor</th><th>Detalhe</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
+  </section>
+
+  <section id="reports" class="page-section hidden">
+    <h2 class="section">Relatório mensal</h2>
+    <div class="panel">
+      <div class="row between"><div><b>Fechamento mensal</b><div class="note">Salve uma fotografia do patrimônio no fim de cada mês.</div></div><button id="saveSnapshot">Salvar fechamento de hoje</button></div>
+      <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Data</th><th class="num">Patrimônio</th><th class="num">FIIs</th><th class="num">CDBs</th><th class="num">Dividendos acumulados</th></tr></thead><tbody id="snapshotRows"></tbody></table></div>
+      <div class="actions" style="margin-top:14px"><button id="generateReport">Gerar relatório</button><button class="secondary" id="exportCsv">Exportar CSV</button><button class="secondary" id="exportJson">Backup JSON</button><button class="secondary" id="importJson">Restaurar backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+      <textarea id="reportText" rows="12" style="margin-top:12px" placeholder="O relatório aparecerá aqui..."></textarea>
+    </div>
+    <h2 class="section">Histórico de eventos</h2><p class="note">Aportes, dividendos e retiradas registrados manualmente.</p>
+  </section>
+
+  <section id="settings" class="page-section hidden">
+    <h2 class="section">Atualização automática de cotações</h2>
+    <div class="panel">
+      <p>As cotações e históricos são publicados pelo GitHub Actions em um arquivo de dados do projeto. O token Brapi fica guardado somente nos Secrets do GitHub Actions e não é colocado no HTML nem enviado ao navegador.</p>
+      <div class="row"><button id="testApi">Atualizar dados publicados</button><span id="snapshotStatus" class="note">Aguardando consulta ao arquivo de dados.</span></div>
+      <p class="note">No plano gratuito, o histórico disponível é de até 3 meses, com atualização da Brapi a cada 30 minutos e atraso mínimo de 15 minutos. A automação do projeto será programada para consultar os quatro FIIs em intervalos espaçados, respeitando a cota mensal.</p>
+    </div>
+    <h2 class="section">Backup e recuperação da carteira</h2>
+    <div class="panel">
+      <p>Seus dados principais ficam no Supabase, associados ao seu login. Ainda assim, mantenha uma cópia independente no seu computador. Recomendação: exporte um backup após alterações importantes e pelo menos uma vez por semana.</p>
+      <div class="actions">
+        <button id="downloadCloudBackup">Baixar backup da nuvem</button>
+        <button class="secondary" id="restoreCloudBackup">Restaurar backup na nuvem</button>
+        <input id="cloudBackupFile" type="file" accept="application/json,.json" class="hidden">
+      </div>
+      <p id="cloudBackupStatus" class="note" role="status">Backup manual disponível. A exportação consulta a versão atual salva no Supabase.</p>
+      <p class="note">A restauração substitui a carteira atual pela cópia escolhida. Antes de restaurar, o sistema baixará automaticamente um backup de segurança da versão que está na nuvem.</p>
+    </div>
+    <h2 class="section">Dados e privacidade</h2>
+    <div class="panel">
+      <p class="note">A carteira é sincronizada com sua conta Supabase. O armazenamento local do navegador funciona como cópia de trabalho; não use a limpeza de dados do navegador como forma de apagar sua conta na nuvem.</p>
+      <div class="actions"><button class="danger" id="clearData">Apagar todos os dados locais</button></div>
+    </div>
+  </section>
+  <p class="note" style="margin-top:24px">Ferramenta de organização pessoal, não é recomendação de investimento. Cotações podem atrasar; confira ordens e extratos no Nubank antes de tomar decisões.</p>
+</main>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://kkbrbnhgtfcggwlgysad.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5NReRSFKoCBcYPvtw45Olg_kaPwU0Gu';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const LOCAL_KEY = 'minhaCarteiraInvestimentos_v1';
+function sanitizePortfolioData(value){const clean={...(value&&typeof value==='object'&&!Array.isArray(value)?value:{})};delete clean.token;return clean;}
+const overlay = document.createElement('div');
+overlay.id='guildaAuthOverlay';
+overlay.innerHTML = `
+<style>
+#guildaAuthOverlay{position:fixed;inset:0;z-index:99999;background:#07111e;display:flex;align-items:center;justify-content:center;padding:20px;color:#eaf2ff;font-family:system-ui}
+#guildaAuthOverlay .auth-card{width:min(420px,100%);background:#101e30;border:1px solid #2d4561;border-radius:18px;padding:28px;box-shadow:0 20px 70px #0009}
+#guildaAuthOverlay h2{margin:0 0 8px;font-size:24px}#guildaAuthOverlay p{color:#aabbd0;line-height:1.5}
+#guildaAuthOverlay input{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:13px;border-radius:9px;border:1px solid #38516d;background:#091525;color:white}
+#guildaAuthOverlay button{width:100%;padding:13px;border:0;border-radius:9px;background:#35b889;color:#061b16;font-weight:700;cursor:pointer}
+#guildaAuthOverlay .auth-error{color:#ff9a9a;min-height:22px;font-size:13px}
+#guildaCloudBadge{position:fixed;right:14px;bottom:14px;z-index:9998;background:#10243a;color:#d9eaff;border:1px solid #36536f;border-radius:10px;padding:8px 12px;font:12px system-ui;box-shadow:0 5px 20px #0005}
+#guildaCloudBadge button{margin-left:8px;background:transparent;color:#9ed5ff;border:0;cursor:pointer}
+</style>
+<div class="auth-card"><h2>Guilda do Patrimônio</h2><p>Entre com seu e-mail e senha para acessar sua carteira sincronizada.</p>
+<form id="guildaLoginForm"><input id="guildaEmail" type="email" autocomplete="username" placeholder="Seu e-mail" required><input id="guildaPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required><button id="guildaLoginButton" type="submit">Entrar</button></form>
+<div class="auth-error" id="guildaAuthError"></div></div>`;
+document.body.appendChild(overlay);
+const showError = msg => { document.getElementById('guildaAuthError').textContent=msg; };
+async function signIn(email,password){
+ const {data,error}=await supabase.auth.signInWithPassword({email,password});
+ if(error) throw error;
+ return data.session;
+}
+document.getElementById('guildaLoginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('guildaLoginButton');btn.disabled=true;btn.textContent='Entrando…';showError('');
+ try{await signIn(document.getElementById('guildaEmail').value.trim(),document.getElementById('guildaPassword').value);await bootApp();}
+ catch(err){showError(err.message||'Não foi possível entrar.');btn.disabled=false;btn.textContent='Entrar';}
+});
+let syncTimer;
+window.__guildaSupabaseSync = data => {
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(async()=>{
+  const {data:{user},error:userError}=await supabase.auth.getUser();
+  if(userError||!user) return;
+  const safeData=sanitizePortfolioData(data);
+  const {error}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:safeData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  const badge=document.getElementById('guildaCloudBadge');
+  if(badge) badge.firstChild.textContent=error?'Falha ao sincronizar':'Sincronizado na nuvem';
+  if(error) console.error('Supabase sync:',error);
+ },700);
+};
+async function bootApp(){
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user) return;
+ const {data:row,error}=await supabase.from('portfolio_state').select('data').eq('user_id',user.id).maybeSingle();
+ if(error){showError('Erro ao carregar dados da nuvem: '+error.message);return;}
+ let local={};
+ try{local=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')||{};}catch{}
+ if(row && row.data && typeof row.data==='object'){
+  const safeData=sanitizePortfolioData(row.data);
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(safeData));
+  if(Object.prototype.hasOwnProperty.call(row.data,'token')){
+   const {error:cleanError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:safeData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   if(cleanError){showError('Os dados foram carregados, mas não foi possível remover o campo antigo token: '+cleanError.message);return;}
+  }
+ }else{
+  const hasLocal=Object.keys(local).length>0 && Object.values(local).some(v=>Array.isArray(v)?v.length>0:(v&&typeof v==='object'?Object.keys(v).length>0:v!==null&&v!=='' ));
+  const initial=hasLocal?local:{fiis:[],cdbs:[],material:[],events:[],snapshots:[],quotes:{},lastUpdate:null,goals:{total:100000,items:[]},plannedPayments:[],benchmark:{},customOptions:{}};
+  const {error:saveError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:initial},{onConflict:'user_id'});
+  if(saveError){showError('Erro ao migrar dados locais: '+saveError.message);return;}
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(initial));
+ }
+ overlay.remove();
+ const badge=document.createElement('div');badge.id='guildaCloudBadge';badge.append(document.createTextNode('Conectado à nuvem'));
+ const logout=document.createElement('button');logout.textContent='Sair';logout.onclick=async()=>{await supabase.auth.signOut();location.reload();};badge.append(logout);document.body.append(badge);
+ const historyScript=document.createElement('script');historyScript.src='./data/treasury-history.js';await new Promise((resolve,reject)=>{historyScript.onload=resolve;historyScript.onerror=()=>reject(new Error('Não foi possível carregar o histórico do Tesouro.'));document.head.appendChild(historyScript)});const packedHistory=Uint8Array.from(atob(window.GUILDA_TREASURY_HISTORY_B64),c=>c.charCodeAt(0));window.GUILDA_TREASURY_HISTORY=JSON.parse(new TextDecoder().decode(await new Response(new Blob([packedHistory]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));const appScript=document.createElement('script');appScript.textContent=appScript.textContent="\nconst KEY='minhaCarteiraInvestimentos_v1';\nconst fmt=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});\nconst pct=n=>(Number(n||0)>=0?'+':'')+Number(n||0).toFixed(2).replace('.',',')+'%';\nconst today=()=>new Date().toISOString().slice(0,10);\nfunction initChronicleArchive(){\n const section=document.getElementById('chronicles');if(!section)return;\n const grid=section.querySelector('.chronicle-grid'),issue=section.querySelector('#chronicleIssueTitle'),date=section.querySelector('#chronicleIssueDate');\n if(!grid||!issue||!date)return;\n const issueLabel=issue.textContent+' '+date.textContent;const year=(issueLabel.match(/20\\d{2}/)||[])[0]||new Date().getFullYear();const month=((issueLabel.match(/(Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro)/i)||[])[0]||'').toLowerCase();const issueId=year+'-'+(month||issueLabel.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,24));\n const id=issueId||'edicao-'+(date.textContent||'').replace(/\\W+/g,'-');\n if(!db.chronicles.some(x=>x.id===id)){\n  const disclaimer=section.querySelector('.chronicle-disclaimer'),sources=section.querySelector('.chronicle-sources');\n  const content=[grid.outerHTML,disclaimer?.outerHTML||'',sources?.outerHTML||''].join('\\n');\n  db.chronicles.unshift({id,title:issue.textContent.trim(),date:date.textContent.trim(),html:content,savedAt:new Date().toISOString()});\n  db.chronicles=db.chronicles.slice(0,5);\n  localStorage.setItem(KEY,JSON.stringify(db));\n  if(window.__guildaSupabaseSync)window.__guildaSupabaseSync(db);\n }\n const list=document.getElementById('chronicleArchiveList'),count=document.getElementById('chronicleArchiveCount');\n if(!list||!count)return;\n count.textContent=db.chronicles.length+' / 5';\n list.innerHTML=db.chronicles.map((x,i)=>'<button type=\"button\" class=\"chronicle-archive-item'+(i===0?' active':'')+'\" data-chronicle-id=\"'+esc(x.id)+'\">📜 '+esc(x.title)+'<small>'+(i===0?'EDIÇÃO MAIS RECENTE':'CONSULTAR ARQUIVO')+'</small></button>').join('');\n const show=(id,btn)=>{\n  const item=db.chronicles.find(x=>x.id===id);if(!item)return;\n  const archiveDoc=document.createElement('div');archiveDoc.innerHTML=item.html;const archivedGrid=archiveDoc.querySelector('.chronicle-grid');const old=section.querySelector('.chronicle-grid');if(old&&archivedGrid)old.replaceWith(archivedGrid);const archivedDisclaimer=archiveDoc.querySelector('.chronicle-disclaimer'),currentDisclaimer=section.querySelector('.chronicle-disclaimer');if(archivedDisclaimer&&currentDisclaimer)currentDisclaimer.replaceWith(archivedDisclaimer);const archivedSources=archiveDoc.querySelector('.chronicle-sources'),currentSources=section.querySelector('.chronicle-sources');if(archivedSources&&currentSources)currentSources.replaceWith(archivedSources);\n  document.getElementById('chronicleIssueTitle').textContent=item.title;\n  document.getElementById('chronicleIssueDate').textContent=item.date;\n  section.querySelectorAll('.chronicle-archive-item').forEach(b=>b.classList.toggle('active',b===btn));\n  const status=section.querySelector('.chronicle-status');if(status)status.innerHTML='<i></i> '+(id===db.chronicles[0]?.id?'EDIÇÃO MAIS RECENTE':'EDIÇÃO ARQUIVADA');\n };\n list.querySelectorAll('[data-chronicle-id]').forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.chronicleId,btn)));\n}\n\nconst dateBR=d=>d?new Date(d+'T00:00:00').toLocaleDateString('pt-BR'):'Não informada';\nlet db=load();db.chronicles=Array.isArray(db.chronicles)?db.chronicles:[];db.material=Array.isArray(db.material)?db.material:[];db.goals=db.goals||{total:100000,items:[]};db.goals.items=Array.isArray(db.goals.items)?db.goals.items:[];db.plannedPayments=Array.isArray(db.plannedPayments)?db.plannedPayments:[];db.events=Array.isArray(db.events)?db.events:[];db.snapshots=Array.isArray(db.snapshots)?db.snapshots:[];db.benchmark=db.benchmark||{};\nfunction blank(){return {fiis:[],cdbs:[],material:[],events:[],snapshots:[],quotes:{},lastUpdate:null,goals:{total:100000,items:[]},plannedPayments:[],benchmark:{}}}\nfunction load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}\nfunction save(){localStorage.setItem(KEY,JSON.stringify(db));if(window.__guildaSupabaseSync)window.__guildaSupabaseSync(db);render()}\nfunction esc(s){return String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]))}\nfunction totalFii(){return db.fiis.reduce((s,a)=>s+(Number(a.shares)||0)*(Number(db.quotes[a.ticker]?.price??a.manualPrice??a.avgPrice)||0),0)}\nfunction totalCdb(){return db.cdbs.reduce((s,a)=>s+(Number(a.balance)||0),0)}\nfunction totalMaterial(){return (db.material||[]).reduce((s,a)=>s+(Number(a.quantity)||1)*(Number(a.currentValue)||0),0)}\nfunction totalDiv(){return db.events.filter(e=>['dividendo','juros'].includes(e.type)).reduce((s,e)=>s+Number(e.value||0),0)}\nfunction render(){\n document.getElementById('total').textContent=fmt(totalFii()+totalCdb()+totalMaterial());\n document.getElementById('fiiTotal').textContent=fmt(totalFii());document.getElementById('cdbTotal').textContent=fmt(totalCdb());\n document.getElementById('fiiCount').textContent=new Set(db.fiis.map(a=>a.ticker)).size+' fundos';document.getElementById('divTotal').textContent=fmt(totalDiv());\n const now=new Date(),monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),yearKey=String(now.getFullYear());\n const divs=db.events.filter(e=>['dividendo','juros'].includes(e.type));\n const monthDiv=divs.filter(e=>String(e.date||'').slice(0,7)===monthKey).reduce((s,e)=>s+Number(e.value||0),0);\n const yearDiv=divs.filter(e=>String(e.date||'').slice(0,4)===yearKey).reduce((s,e)=>s+Number(e.value||0),0);\n const dm=document.getElementById('divThisMonth');if(dm)dm.textContent=fmt(monthDiv);\n const dy=document.getElementById('divThisYear');if(dy)dy.textContent=fmt(yearDiv);\n const ft=totalFii(),ct=totalCdb(),mt=totalMaterial(),grand=ft+ct+mt,fp=grand>0?ft/grand*100:0,cp=grand>0?ct/grand*100:0,mp=grand>0?mt/grand*100:0;\n const donut=document.getElementById('allocationDonut');if(donut)donut.style.background=grand>0?`conic-gradient(#18a879 0 ${fp}%,#4386d8 ${fp}% ${fp+cp}%,#bd8cf5 ${fp+cp}% 100%)`:'conic-gradient(#526579 0 100%)';\n const legend=document.getElementById('allocationLegend');if(legend)legend.innerHTML=`<div class=\"allocation-item\"><span class=\"allocation-label\"><i class=\"allocation-dot\" style=\"background:#18a879\"></i>FIIs</span><b>${fmt(ft)} · ${fp.toFixed(1).replace('.',',')}%</b></div><div class=\"allocation-item\"><span class=\"allocation-label\"><i class=\"allocation-dot\" style=\"background:#4386d8\"></i>Renda fixa</span><b>${fmt(ct)} · ${cp.toFixed(1).replace('.',',')}%</b></div><div class=\"allocation-item\"><span class=\"allocation-label\"><i class=\"allocation-dot\" style=\"background:#bd8cf5\"></i>Material</span><b>${fmt(mt)} · ${mp.toFixed(1).replace('.',',')}%</b></div>`;\n const goal=Number(db.goals?.total)||100000,progress=goal>0?Math.min(100,grand/goal*100):0;\n const gi=document.getElementById('goalTarget');if(gi&&document.activeElement!==gi)gi.value=goal;\n const gp=document.getElementById('goalPercent');if(gp)gp.textContent=progress.toFixed(1).replace('.',',')+'%';\n const gf=document.getElementById('goalFill');if(gf)gf.style.width=progress+'%';\n const gc=document.getElementById('goalCurrent');if(gc)gc.textContent='Patrimônio atual: '+fmt(grand);\n const gr=document.getElementById('goalRemaining');if(gr)gr.textContent=grand>=goal?'Meta alcançada!':'Faltam '+fmt(goal-grand);\n\n document.getElementById('lastUpdate').textContent=db.lastUpdate?new Date(db.lastUpdate).toLocaleString('pt-BR'):'ainda não consultada';\n const fiiTotals=Object.values(db.fiis.reduce((acc,a)=>{const t=a.ticker;(acc[t]??={ticker:t,shares:0}).shares+=Number(a.shares)||0;return acc;},{}));document.getElementById('quoteRows').innerHTML=fiiTotals.length?fiiTotals.map(a=>{let q=db.quotes[a.ticker]||{},p=Number(q.price??a.manualPrice??db.fiis.find(x=>x.ticker===a.ticker)?.avgPrice)||0,chg=q.changePercent;return `<tr><td><b>${esc(a.ticker)}</b></td><td class=\"num\">${a.shares}</td><td class=\"num\">${p?fmt(p):'—'}</td><td class=\"num ${Number(chg)>=0?'positive':'negative'}\">${chg==null?'—':pct(chg)}</td><td class=\"num\">${fmt(p*a.shares)}</td></tr>`}).join(''):'<tr><td colspan=\"5\" class=\"empty\">Nenhum FII cadastrado ainda.</td></tr>';\n document.getElementById('fiiRows').innerHTML=db.fiis.map((a,i)=>`<tr><td><b>${esc(a.ticker)}</b></td><td>${esc(dateBR(a.buyDate))}</td><td class=\"num\">${a.shares}</td><td class=\"num\">${fmt(a.avgPrice)}</td><td class=\"num\">${fmt(db.quotes[a.ticker]?.price??a.manualPrice??a.avgPrice)}</td><td class=\"num\">${fmt((db.quotes[a.ticker]?.price??a.manualPrice??a.avgPrice)*a.shares)}</td><td><button class=\"secondary\" onclick=\"editFii(${i})\">Editar</button> <button class=\"danger\" onclick=\"removeItem('fiis',${i})\">Excluir</button></td></tr>`).join('');\n document.getElementById('cdbRows').innerHTML=db.cdbs.map((a,i)=>`<tr><td>${esc(a.name)}</td><td class=\"num\">${fmt(a.balance)}</td><td>${esc(a.rate)}</td><td>${esc(a.maturity||'—')}</td><td>${esc(a.liquidity)}</td><td><button class=\"secondary\" onclick=\"editCdb(${i})\">Editar saldo/dados</button> <button class=\"danger\" onclick=\"removeItem('cdbs',${i})\">Excluir</button></td></tr>`).join('');\n document.getElementById('eventRows').innerHTML=db.events.map((e,i)=>`<tr><td>${esc(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.asset)}</td><td class=\"num\">${fmt(e.value)}</td><td><button class=\"danger\" onclick=\"removeItem('events',${i})\">Excluir</button></td></tr>`).join('');\n\n const material=db.material||[],materialCost=material.reduce((s,a)=>s+(Number(a.quantity)||1)*(Number(a.cost)||0),0),materialValue=totalMaterial(),materialGain=materialValue-materialCost,materialPct=materialCost?materialGain/materialCost*100:0;\n const mTotal=document.getElementById('materialTotal');if(mTotal)mTotal.textContent=fmt(materialValue);\n const mCost=document.getElementById('materialCost');if(mCost)mCost.textContent=fmt(materialCost);\n const mGain=document.getElementById('materialGain');if(mGain){mGain.textContent=(materialGain>=0?'+':'')+fmt(materialGain);mGain.className=materialGain>=0?'positive':'negative'}\n const mPct=document.getElementById('materialGainPct');if(mPct)mPct.textContent=pct(materialPct)+' sobre o custo';\n const mCount=document.getElementById('materialCount');if(mCount)mCount.textContent=material.length+' '+(material.length===1?'item':'itens');\n const mPill=document.getElementById('materialItemsPill');if(mPill)mPill.textContent=material.length+' '+(material.length===1?'item':'itens');\n const mList=document.getElementById('materialItems');\n if(mList)mList.innerHTML=material.length?material.map((a,i)=>{const q=Number(a.quantity)||1,c=Number(a.cost)||0,v=Number(a.currentValue)||0,paid=q*c,market=q*v,gain=market-paid,history=Array.isArray(a.history)?a.history:[],emoji=a.category==='Cartas Pokémon'?'🃏':a.category==='Games'?'🎮':a.category==='Funko Pop'?'🧸':a.category==='Consoles'?'🕹️':'💎';return `<article class=\"material-item-card\"><div class=\"material-item-top\"><div class=\"material-item-icon\">${emoji}</div><div class=\"material-item-name\"><span>${esc(a.category)}</span><h4>${esc(a.name)}</h4><small>${esc(a.condition||'Estado não informado')} · ${q} un.</small></div><button class=\"material-action\" onclick=\"editMaterial(${i})\">Editar</button><button class=\"material-delete\" onclick=\"removeItem('material',${i})\" aria-label=\"Excluir item\">×</button></div><div class=\"material-item-values\"><div><small>Valor estimado</small><b>${fmt(market)}</b></div><div><small>Valor pago</small><b>${fmt(paid)}</b></div><div><small>Variação</small><b class=\"${gain>=0?'positive':'negative'}\">${gain>=0?'+':''}${fmt(gain)}</b></div></div><div class=\"material-item-actions\"><span>Compra: ${esc(dateBR(a.buyDate))}</span><button class=\"material-action\" onclick=\"updateMaterialValue(${i})\">Atualizar valor</button><button class=\"material-action\" onclick=\"showMaterialHistory(${i})\">Histórico (${history.length})</button></div>${a.source?`<a class=\"material-source\" href=\"${esc(a.source)}\" target=\"_blank\" rel=\"noopener noreferrer\">Abrir referência ↗</a>`:''}${a.notes?`<p class=\"material-item-note\">${esc(a.notes)}</p>`:''}</article>`}).join(''):'<div class=\"material-empty\"><span>🎒</span><b>Seu patrimônio começa aqui</b><p>Adicione o primeiro item para acompanhar custo e valorização.</p></div>';\n\n document.getElementById('snapshotRows').innerHTML=db.snapshots.map(s=>`<tr><td>${esc(s.date)}</td><td class=\"num\">${fmt(s.total)}</td><td class=\"num\">${fmt(s.fii)}</td><td class=\"num\">${fmt(s.cdb)}</td><td class=\"num\">${fmt(s.dividends)}</td></tr>`).join('');\n renderEvolution();\n drawChart();\n}\nfunction renderEvolution(){\n const total=totalFii()+totalCdb()+totalMaterial();\n const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};\n put('evoTotal',fmt(total));put('evoIncome',fmt(totalDiv()));put('evoGoalsCount',String(db.goals.items.length));\n const snaps=db.snapshots.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));\n if(snaps.length>=2){const first=Number(snaps[0].total)||0,last=Number(snaps.at(-1).total)||0,change=first?((last/first)-1)*100:0;put('evoChange',pct(change));put('evoChangeNote',dateBR(snaps[0].date)+' a '+dateBR(snaps.at(-1).date));}else{put('evoChange','—');put('evoChangeNote','Registre pelo menos dois fechamentos');}\n const goals=document.getElementById('goalsList');if(goals)goals.innerHTML=db.goals.items.length?db.goals.items.map((g,i)=>{const target=Number(g.amount)||0,p=target?Math.min(100,total/target*100):0;return `<div class=\"panel\" style=\"margin:8px 0;padding:14px\"><div class=\"row between\"><b>${esc(g.name)}</b><span class=\"tag\">${p.toFixed(1).replace('.',',')}%</span></div><div class=\"goal-track\"><div class=\"goal-fill\" style=\"width:${p}%\"></div></div><div class=\"row between\"><span class=\"note\">${fmt(total)} de ${fmt(target)}</span><span class=\"note\">Prazo: ${dateBR(g.deadline)}</span></div><div class=\"actions\" style=\"margin-top:8px\"><button class=\"secondary\" onclick=\"editGoal(${i})\">Editar</button><button class=\"danger\" onclick=\"deleteGoal(${i})\">Excluir</button></div></div>`}).join(''):'<div class=\"empty\">Nenhuma meta cadastrada. Crie sua primeira meta acima.</div>';\n const b=db.benchmark||{};['benchStart','benchEnd','benchCdi','benchIpca'].forEach((id)=>{const el=document.getElementById(id),key={benchStart:'start',benchEnd:'end',benchCdi:'cdi',benchIpca:'ipca'}[id];if(el&&document.activeElement!==el)el.value=b[key]??''});\n const real=snaps.length>=2?((Number(snaps.at(-1).total)/Math.max(Number(snaps[0].total),.000001))-1)*100:null;put('realReturn',real===null?'—':pct(real));put('realReturnNote',real===null?'Exige dois fechamentos.':`Variação bruta de ${dateBR(snaps[0].date)} a ${dateBR(snaps.at(-1).date)}; aportes podem distorcer.`);\n const cdi=Number(b.cdi),ipca=Number(b.ipca);put('vsCdi',real===null||!Number.isFinite(cdi)?'—':pct(real-cdi));put('vsIpca',real===null||!Number.isFinite(ipca)?'—':pct(((1+real/100)/(1+ipca/100)-1)*100));\n const pays=document.getElementById('payCalendar');if(pays)pays.innerHTML=db.plannedPayments.length?'<div style=\"overflow:auto\"><table><thead><tr><th>Pagamento</th><th>Ativo</th><th class=\"num\">Valor previsto</th><th></th></tr></thead><tbody>'+db.plannedPayments.slice().sort((a,b)=>a.date.localeCompare(b.date)).map((x,i)=>`<tr><td>${dateBR(x.date)}</td><td>${esc(x.asset)}</td><td class=\"num\">${fmt(x.value)}</td><td><button class=\"danger\" onclick=\"deletePay(${i})\">Excluir</button></td></tr>`).join('')+'</tbody></table></div>':'<div class=\"empty\">Nenhum provento previsto cadastrado.</div>';\n const alerts=document.getElementById('maturityAlerts');if(alerts){const now=new Date();const rows=db.cdbs.filter(x=>x.maturity).map(x=>({...x,days:Math.ceil((new Date(x.maturity+'T00:00:00')-new Date(now.toDateString()))/86400000)})).sort((a,b)=>a.days-b.days);alerts.innerHTML=rows.length?rows.map(x=>`<div class=\"row between\" style=\"padding:9px 0;border-bottom:1px solid var(--line)\"><span><b>${esc(x.name)}</b><br><small>${dateBR(x.maturity)}</small></span><span class=\"tag ${x.days<0?'warn':x.days<=30?'warn':'good'}\">${x.days<0?'Vencido há '+Math.abs(x.days)+' dias':x.days===0?'Vence hoje':'Em '+x.days+' dias'}</span></div>`).join(''):'Nenhum vencimento cadastrado.';}\n const ledger=document.getElementById('ledgerRows');if(ledger){const trades=db.events.filter(e=>['compra','venda'].includes(e.type));const rows=[...db.events,...trades.filter(t=>!db.events.includes(t))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));ledger.innerHTML=rows.length?rows.map(e=>`<tr><td>${dateBR(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.asset||'—')}</td><td class=\"num\">${fmt(e.value)}</td><td>${esc(e.notes||'')}</td></tr>`).join(''):'<tr><td colspan=\"5\" class=\"empty\">Nenhuma movimentação registrada.</td></tr>';}\n}\nwindow.editGoal=(i)=>{const g=db.goals.items[i];if(!g)return;const name=prompt('Nome da meta:',g.name);if(name===null)return;const amount=Number((prompt('Valor desejado (R$):',g.amount)||'').replace(',','.'));if(!name.trim()||!Number.isFinite(amount)||amount<=0)return alert('Dados inválidos.');const deadline=prompt('Prazo (AAAA-MM-DD):',g.deadline||'');g.name=name.trim();g.amount=amount;g.deadline=deadline;save()};\nwindow.deleteGoal=(i)=>{if(confirm('Excluir esta meta?')){db.goals.items.splice(i,1);save()}};\nwindow.deletePay=(i)=>{if(confirm('Excluir este provento previsto?')){db.plannedPayments.splice(i,1);save()}};\ndocument.getElementById('addGoal').onclick=()=>{const name=document.getElementById('goalName').value.trim(),amount=Number(document.getElementById('goalAmount').value),deadline=document.getElementById('goalDeadline').value;if(!name||!Number.isFinite(amount)||amount<=0)return alert('Informe nome e valor da meta.');db.goals.items.push({name,amount,deadline});['goalName','goalAmount','goalDeadline'].forEach(id=>document.getElementById(id).value='');save()};\ndocument.getElementById('saveBench').onclick=()=>{db.benchmark={start:document.getElementById('benchStart').value,end:document.getElementById('benchEnd').value,cdi:document.getElementById('benchCdi').value,ipca:document.getElementById('benchIpca').value};save()};\ndocument.getElementById('addPay').onclick=()=>{const asset=document.getElementById('payAsset').value.trim(),date=document.getElementById('payDate').value,value=Number(document.getElementById('payValue').value);if(!asset||!date||!Number.isFinite(value)||value<0)return alert('Informe ativo, data e valor previsto.');db.plannedPayments.push({asset,date,value});['payAsset','payDate','payValue'].forEach(id=>document.getElementById(id).value='');save()};\ndocument.getElementById('exportLedger').onclick=()=>{const rows=[['Data','Tipo','Ativo','Valor','Detalhes'],...db.events.map(e=>[e.date,e.type,e.asset,e.value,e.notes])];download('movimentacoes-carteira.csv',rows.map(r=>r.map(x=>'\"'+String(x??'').replace(/\"/g,'\"\"')+'\"').join(';')).join('\\n'),'text/csv;charset=utf-8')};\ndocument.getElementById('saveTrade').onclick=()=>{const ticker=document.getElementById('tradeTicker').value,date=document.getElementById('tradeDate').value||today(),qty=Number(document.getElementById('tradeQty').value),price=Number(document.getElementById('tradePrice').value);if(!Number.isInteger(qty)||qty<=0||!Number.isFinite(price)||price<=0)return alert('Informe quantidade e preço válidos.');const lots=db.fiis.filter(x=>x.ticker===ticker),held=lots.reduce((n,x)=>n+(Number(x.shares)||0),0);if(qty>held)return alert('Quantidade de venda maior que a posição cadastrada.');let remaining=qty;for(const lot of lots){if(remaining<=0)break;const take=Math.min(Number(lot.shares)||0,remaining);lot.shares-=take;remaining-=take;}db.fiis=db.fiis.filter(x=>(Number(x.shares)||0)>0);db.events.unshift({type:'venda',date,value:qty*price,asset:ticker,notes:`${qty} cotas vendidas a ${fmt(price)} por cota`});['tradeQty','tradePrice'].forEach(id=>document.getElementById(id).value='');save()};\nif(document.getElementById('tradeDate'))document.getElementById('tradeDate').value=today();\nwindow.removeItem=(k,i)=>{if(confirm('Excluir este registro?')){db[k].splice(i,1);save()}};\ndb.treasury=db.treasury&&typeof db.treasury==='object'?db.treasury:{entries:[],closings:[]};db.treasury.entries=Array.isArray(db.treasury.entries)?db.treasury.entries:[];db.treasury.closings=Array.isArray(db.treasury.closings)?db.treasury.closings:[];\nfunction treasuryPeriod(){return document.getElementById('treasuryPeriod')?.value||new Date().toISOString().slice(0,7)}\nfunction treasurySave(){localStorage.setItem(KEY,JSON.stringify(db));if(window.__guildaSupabaseSync)window.__guildaSupabaseSync(db);treasuryRender()}\nfunction treasuryRender(){const p=treasuryPeriod(),rows=db.treasury.entries.filter(x=>x.period===p),body=document.getElementById('treasuryRows');if(!body)return;body.innerHTML=rows.map(x=>'<article class=\"treasury-entry-card '+(x.type==='receita'?'is-income':'is-expense')+'\" data-id=\"'+esc(x.id)+'\"><div class=\"treasury-entry-kind\">'+(x.type==='receita'?'↗ Receita':'↘ Despesa')+'</div><div class=\"treasury-entry-info\"><strong>'+esc(x.description||'Sem descrição')+'</strong><span>'+esc(x.category||'Outros')+' · '+esc(x.owner||'Casa')+'</span></div><div class=\"treasury-entry-value\">'+fmt(x.amount)+'</div><span class=\"treasury-record-status '+(x.status==='Pago'?'is-paid':'is-pending')+'\">'+esc(x.status||'Pendente')+'</span><button class=\"treasury-entry-delete\" data-delete=\"'+esc(x.id)+'\" type=\"button\" aria-label=\"Excluir lançamento\">×</button></article>').join('')||'<div class=\"treasury-entry-empty\">Nenhum lançamento cadastrado neste mês. Use o formulário acima para começar.</div>';const income=rows.filter(x=>x.type==='receita').reduce((s,x)=>s+(+x.amount||0),0),expense=rows.filter(x=>x.type==='despesa').reduce((s,x)=>s+(+x.amount||0),0),paid=rows.filter(x=>x.type==='despesa'&&x.status==='Pago').reduce((s,x)=>s+(+x.amount||0),0);document.getElementById('treasuryIncome').textContent=fmt(income);document.getElementById('treasuryExpense').textContent=fmt(expense);document.getElementById('treasuryPaid').textContent=fmt(paid);document.getElementById('treasuryBalance').textContent=fmt(income-expense)}function treasuryRenderArchive(){const sel=document.getElementById('treasuryArchiveSheet'),count=document.getElementById('treasuryArchiveCount'),sheets=window.GUILDA_TREASURY_HISTORY||[];if(!sel)return;count.textContent=sheets.length+' abas históricas integradas';sel.innerHTML='<option value=\"\">Selecione um mês ou aba histórica</option>'+sheets.map((s,i)=>'<option value=\"'+i+'\">'+esc(s.name)+' · '+s.rows.length+' registros</option>').join('');if(sheets.length){const i=sheets.findIndex(x=>x.name==='Fevereiro2026');sel.value=String(i>=0?i:0);treasuryShowArchive()}else{document.getElementById('treasuryArchiveView').innerHTML='<div class=\"treasury-empty\">O arquivo histórico não foi carregado. Recarregue a Guilda para tentar novamente.</div>'}}\nfunction treasuryShowArchive(){\n const sel=document.getElementById('treasuryArchiveSheet'),view=document.getElementById('treasuryArchiveView'),sh=window.GUILDA_TREASURY_HISTORY?.[Number(sel?.value)];\n if(!view)return;\n if(!sh){view.innerHTML='<div class=\"treasury-empty\">Selecione um período para consultar o histórico.</div>';return}\n const value=(row,i)=>{const c=row?.c?.[i];if(c==null)return '';if(typeof c==='object')return c.v??c.f??'';return c};\n const money=v=>typeof v==='number'&&Number.isFinite(v)?fmt(v):typeof v==='string'&&/^\\\\d+[.,]\\\\d{1,2}$/.test(v.trim())?fmt(Number(v.replace(',','.'))):String(v??'');\n const rows=sh.rows||[],isModern=rows.some(r=>String(value(r,0)).toLowerCase()==='planejamento financeiro ludigo')||['Junho2026','Julho2026','Agosto2026','Setembro2026','Outubro2026','Novembro2026','Dezembro2026','Janeiro2027'].includes(sh.name);\n const clean=v=>String(v??'').trim();\n const isTotal=v=>/^(total|saldo|saldo restante|saldo acumulado|total de receitas|total de gastos)$/i.test(clean(v));\n const sections=isModern?[\n  {title:'Contas do apartamento',sub:'Moradia e compromissos da casa',cols:[4,5,6],kind:'bill'},\n  {title:'Despesas pessoais',sub:'Contas recorrentes e compromissos pessoais',cols:[7,8,9],kind:'bill'},\n  {title:'Compras parceladas',sub:'Cartão de crédito e parcelas em andamento',cols:[10,11,12,13,14],kind:'installment'},\n  {title:'Gastos do mês',sub:'Compras e despesas avulsas',cols:[18,19],kind:'spend'}\n ]:[\n  {title:'Gastos no cartão',sub:'Compras registradas no período',cols:[4,5],kind:'spend'},\n  {title:'Contas do apartamento',sub:'Moradia e despesas da casa',cols:[7,8,9],kind:'bill'},\n  {title:'Despesas e compromissos',sub:'Contas e parcelas registradas',cols:[10,11,12,13],kind:'installment'},\n  {title:'Mercado e compras',sub:'Registros de compras do mês',cols:[15,16],kind:'spend'}\n ];\n const summary=[];\n rows.forEach(r=>{const label=clean(value(r,1)),v=value(r,2);if(label&&v!==''&&!isTotal(label)&&!['Reação Sincera','Investimento'].includes(label))summary.push({label,value:v})});\n const cardHtml=sections.map(section=>{\n  const items=rows.map(r=>{const vals=section.cols.map(i=>value(r,i));return vals}).filter(vals=>clean(vals[0])&& !isTotal(vals[0]) && vals.slice(1).some(v=>v!==''&&v!==null&&v!==false));\n  const filtered=items.filter(vals=>!/^despesa|descri[cç][aã]o|gastos|pago\\?$/i.test(clean(vals[0])));\n  return '<article class=\"treasury-history-card\"><div class=\"treasury-history-card-head\"><div><h4>'+section.title+'</h4><p>'+section.sub+'</p></div><span class=\"treasury-history-count\">'+filtered.length+'</span></div>'+\n   (filtered.length?'<div class=\"treasury-record-list\">'+filtered.map(vals=>{\n    const name=clean(vals[0]),amount=vals.find((v,i)=>i>0&&typeof v==='number'),status=vals.find(v=>typeof v==='boolean'||/^(pago|pendente|sim|não)$/i.test(clean(v))),extra=vals.filter((v,i)=>i>0&&v!==amount&&v!==status&&v!=='').map(v=>clean(v)).filter(Boolean);\n    const paid=status===true||/^pago|sim$/i.test(clean(status));\n    return '<div class=\"treasury-record\"><div class=\"treasury-record-main\"><strong>'+esc(name)+'</strong><small>'+esc(extra.join(' · ')||(section.kind==='installment'?'Parcela/compromisso':'Registro histórico'))+'</small></div><div class=\"treasury-record-side\">'+(amount!==undefined?'<b>'+esc(money(amount))+'</b>':'')+(status!==undefined?'<span class=\"treasury-record-status '+(paid?'is-paid':'is-pending')+'\">'+(paid?'Pago':'Pendente')+'</span>':'')+'</div></div>'\n   }).join('')+'</div>':'<div class=\"treasury-history-empty\">Nenhum lançamento identificado nesta seção.</div>')+'</article>';\n }).join('');\n const summaryHtml=summary.length?'<div class=\"treasury-history-summary\">'+summary.map(x=>'<div class=\"treasury-history-metric\"><span>'+esc(x.label)+'</span><strong>'+esc(money(x.value))+'</strong></div>').join('')+'</div>':'';\n view.innerHTML='<div class=\"treasury-history-top\"><div><span class=\"eyebrow\">ARQUIVO DA CASA · HISTÓRICO PRESERVADO</span><h3>'+esc(sh.name.replace(/(\\\\d{4})/,' $1'))+'</h3><p>'+rows.length+' linhas recuperadas da planilha original</p></div><span class=\"treasury-history-badge\">Consulta histórica</span></div>'+summaryHtml+'<div class=\"treasury-history-grid\">'+cardHtml+'</div>';\n}\ndocument.getElementById('treasuryPeriod')?.addEventListener('change',treasuryRender);\ndocument.getElementById('treasuryAddRow')?.addEventListener('click',()=>{const description=document.getElementById('treasuryNewDescription').value.trim(),amount=Number(document.getElementById('treasuryNewAmount').value);if(!description){alert('Informe uma descrição para o lançamento.');document.getElementById('treasuryNewDescription').focus();return}if(!(amount>0)){alert('Informe um valor maior que zero.');document.getElementById('treasuryNewAmount').focus();return}db.treasury.entries.push({id:'tre-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),period:treasuryPeriod(),type:document.getElementById('treasuryNewType').value,description,category:document.getElementById('treasuryNewCategory').value,owner:document.getElementById('treasuryNewOwner').value,amount,status:document.getElementById('treasuryNewStatus').value});document.getElementById('treasuryNewDescription').value='';document.getElementById('treasuryNewAmount').value='';treasurySave()});document.getElementById('treasuryRows')?.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;if(confirm('Excluir este lançamento?')){db.treasury.entries=db.treasury.entries.filter(x=>x.id!==b.dataset.delete);treasurySave()}});\ndocument.getElementById('treasuryRows')?.addEventListener('change',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;const x=db.treasury.entries.find(v=>v.id===tr.dataset.id);if(!x)return;x[e.target.dataset.field]=e.target.dataset.field==='amount'?(+e.target.value||0):e.target.value;treasurySave()});\ndocument.getElementById('treasuryRows')?.addEventListener('paste',e=>{const start=e.target.closest('input,select');if(!start)return;const text=e.clipboardData?.getData('text');if(!text||!/[\\\\t\\\\n]/.test(text))return;e.preventDefault();const fields=['type','description','category','owner','amount','status'],tr=start.closest('tr[data-id]'),field=start.dataset.field,rowIndex=[...e.currentTarget.querySelectorAll('tr[data-id]')].indexOf(tr),colIndex=fields.indexOf(field),lines=text.replace(/\\\\r/g,'').split('\\\\n').filter(x=>x.length);lines.forEach((line,ri)=>line.split('\\\\t').forEach((value,ci)=>{const targetRow=rowIndex+ri,targetCol=colIndex+ci;let target=[...e.currentTarget.querySelectorAll('tr[data-id]')][targetRow];if(!target||targetCol>=fields.length)return;const item=db.treasury.entries.find(x=>x.id===target.dataset.id);if(!item)return;const key=fields[targetCol];item[key]=key==='amount'?(Number(value.replace(',','.'))||0):value;}));treasurySave()});document.getElementById('treasuryRows')?.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=[...e.currentTarget.querySelectorAll('input,select')],i=a.indexOf(e.target);if(i>=0){e.preventDefault();a[i+1]?.focus()}}});\ndocument.getElementById('treasuryRows')?.addEventListener('click',e=>{const id=e.target.dataset.delete;if(id&&confirm('Excluir este lançamento?')){db.treasury.entries=db.treasury.entries.filter(x=>x.id!==id);treasurySave()}});\ndocument.getElementById('treasuryArchiveSheet')?.addEventListener('change',treasuryShowArchive);\ndocument.getElementById('treasuryCloseMonth')?.addEventListener('click',()=>{const p=treasuryPeriod(),rows=db.treasury.entries.filter(x=>x.period===p);if(!rows.length)return alert('Não há lançamentos para fechar neste mês.');const income=rows.filter(x=>x.type==='receita').reduce((s,x)=>s+(+x.amount||0),0),expense=rows.filter(x=>x.type==='despesa').reduce((s,x)=>s+(+x.amount||0),0),paid=rows.filter(x=>x.type==='despesa'&&x.status==='Pago').reduce((s,x)=>s+(+x.amount||0),0),snapshot={period:p,income,expense,paid,balance:income-expense,closedAt:new Date().toISOString()};const idx=db.treasury.closings.findIndex(x=>x.period===p);if(idx>=0&&!confirm('Este mês já foi fechado. Deseja atualizar o fechamento com os lançamentos atuais?'))return;if(idx>=0)db.treasury.closings[idx]=snapshot;else db.treasury.closings.push(snapshot);treasurySave();alert('Fechamento de '+p+' salvo na Guilda.')});document.getElementById('treasuryArchiveSheet')?.addEventListener('change',treasuryShowArchive);\ntreasuryRender();treasuryRenderArchive();\n\n\n\nconst edgeGrip=document.getElementById('sidebarEdgeGrip');const toggleSidebar=()=>{document.body.classList.toggle('sidebar-collapsed');const collapsed=document.body.classList.contains('sidebar-collapsed');edgeGrip?.setAttribute('aria-label',collapsed?'Expandir menu':'Recolher menu');if(edgeGrip)edgeGrip.title=collapsed?'Expandir menu':'Recolher menu'};edgeGrip?.addEventListener('click',toggleSidebar);\nconst pageNames={treasury:'Tesouro da Guilda',dashboard:'Visão geral',assets:'Ativos e patrimônio',material:'Patrimônio material',radar:'Mercado & histórico',chronicles:'Crônicas do Patrimônio',projections:'Projeções',evolution:'Central de evolução',reports:'Relatórios',settings:'Configurações'};\ndocument.querySelectorAll('[data-tab]').forEach(b=>{b.title=b.querySelector('span:nth-child(2)')?.textContent?.trim()||'';b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===b.dataset.tab));['dashboard','assets','material','reports','settings','radar','chronicles','treasury','projections','evolution'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));document.getElementById('pageTitle').textContent=pageNames[b.dataset.tab];document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});};});\ndocument.getElementById('mobileMenu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');\ntry{initChronicleArchive();}catch(err){console.error('Arquivo das Crônicas:',err);}\ndocument.getElementById('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});\ndocument.getElementById('buyDate').value=today();\ndocument.getElementById('saveGoal').onclick=()=>{const v=Number(document.getElementById('goalTarget').value);if(!Number.isFinite(v)||v<=0)return alert('Informe uma meta maior que zero.');db.goals={...(db.goals||{}),total:v};save();alert('Meta patrimonial salva!')};\n\nwindow.updateMaterialValue=(i)=>{const a=db.material[i];if(!a)return;const raw=prompt('Novo valor estimado por unidade (R$):',String(a.currentValue??''));if(raw===null)return;const value=Number(raw.trim().replace(',','.'));if(!Number.isFinite(value)||value<0)return alert('Informe um valor válido.');a.currentValue=value;a.history=Array.isArray(a.history)?a.history:[];a.history.push({date:today(),value});save()};\nwindow.showMaterialHistory=(i)=>{const a=db.material[i];if(!a)return;const rows=Array.isArray(a.history)?a.history:[];alert('Histórico de avaliação — '+a.name+'\\n\\n'+(rows.length?rows.slice().reverse().map(x=>dateBR(x.date)+' — '+fmt(x.value)).join('\\n'):'Nenhuma avaliação registrada ainda.'))};\ndocument.getElementById('saveMaterial').onclick=()=>{const name=document.getElementById('materialName').value.trim(),quantity=Number(document.getElementById('materialQty').value)||1,cost=Number(document.getElementById('materialCost').value),currentValue=Number(document.getElementById('materialValue').value);if(!name)return alert('Informe o nome do item.');if(!Number.isInteger(quantity)||quantity<1)return alert('Informe uma quantidade válida.');if(!Number.isFinite(cost)||cost<0||!Number.isFinite(currentValue)||currentValue<0)return alert('Informe valores válidos de compra e avaliação.');db.material.push({id:Date.now(),name,category:document.getElementById('materialCategory').value,buyDate:document.getElementById('materialBuyDate').value||today(),quantity,cost,currentValue,condition:document.getElementById('materialCondition').value,source:document.getElementById('materialSource').value.trim(),notes:document.getElementById('materialNotes').value.trim(),history:[{date:today(),value:currentValue}]});['materialName','materialCost','materialValue','materialSource','materialNotes'].forEach(id=>document.getElementById(id).value='');document.getElementById('materialQty').value='1';document.getElementById('materialBuyDate').value=today();save()};\n\ndocument.getElementById('saveFii').onclick=()=>{const t=document.getElementById('ticker').value.trim().toUpperCase(),shares=Number(document.getElementById('shares').value),price=Number(document.getElementById('avgPrice').value),date=document.getElementById('buyDate').value;if(!t||!Number.isInteger(shares)||shares<=0||!Number.isFinite(price)||price<=0||!date)return alert('Preencha ticker, quantidade, preço por cota e data da compra.');db.fiis.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random()),ticker:t,shares,avgPrice:price,buyDate:date,createdAt:new Date().toISOString()});document.getElementById('ticker').value='';document.getElementById('shares').value='';document.getElementById('avgPrice').value='';document.getElementById('buyDate').value=today();save()};\ndocument.getElementById('saveCdb').onclick=()=>{let name=document.getElementById('cdbName').value.trim(),balance=Number(document.getElementById('cdbBalance').value);if(!name||!Number.isFinite(balance)||balance<0)return alert('Informe nome e saldo atual do CDB.');db.cdbs.push({name,balance,rate:document.getElementById('cdbRate').value.trim(),maturity:document.getElementById('cdbMaturity').value,liquidity:document.getElementById('cdbLiquidity').value,notes:document.getElementById('cdbNotes').value});save();['cdbName','cdbBalance','cdbRate','cdbMaturity','cdbNotes'].forEach(id=>document.getElementById(id).value='')};\ndocument.getElementById('eventDate').value=today();\ndocument.getElementById('saveEvent').onclick=()=>{let value=Number(document.getElementById('eventValue').value);if(!value||value<=0)return alert('Informe um valor válido.');db.events.unshift({type:document.getElementById('eventType').value,date:document.getElementById('eventDate').value||today(),value,asset:document.getElementById('eventAsset').value,notes:document.getElementById('eventNotes').value});save();document.getElementById('eventValue').value='';document.getElementById('eventAsset').value='';document.getElementById('eventNotes').value=''};\nasync function getQuotes(){await refreshRadar();const data=radarData;Object.keys(data).forEach(t=>{const q=data[t]?.quote;if(q)db.quotes[t]={price:Number(q.regularMarketPrice),changePercent:q.regularMarketChangePercent,updatedAt:data[t].updatedAt||new Date().toISOString()}});db.lastUpdate=new Date().toISOString();save();const s=document.getElementById('quoteStatus');if(s)s.textContent='Cotações carregadas do snapshot público do GitHub Actions.'}\ndocument.getElementById('refresh').onclick=getQuotes;document.getElementById('testApi').onclick=getQuotes;\ndocument.getElementById('saveSnapshot').onclick=()=>{db.snapshots.push({date:today(),total:totalFii()+totalCdb()+totalMaterial(),fii:totalFii(),cdb:totalCdb(),material:totalMaterial(),dividends:totalDiv()});save();alert('Fechamento salvo.')};\ndocument.getElementById('generateReport').onclick=()=>{let t=totalFii()+totalCdb()+totalMaterial(),f=totalFii(),c=totalCdb(),m=totalMaterial(),d=totalDiv(),ap=db.events.filter(e=>e.type==='aporte').reduce((s,e)=>s+e.value,0),last=db.snapshots.slice(-2);let delta=last.length===2?last[1].total-last[0].total:null;let textReport=`RELATÓRIO DA CARTEIRA — ${new Date().toLocaleDateString('pt-BR')}\\n\\nPatrimônio cadastrado: ${fmt(t)}\\nFIIs: ${fmt(f)}\\nRenda fixa: ${fmt(c)}\\nPatrimônio material: ${fmt(m)}\\nDividendos registrados: ${fmt(d)}\\nAportes registrados: ${fmt(ap)}\\n${delta===null?'Variação entre fechamentos: ainda não há dois fechamentos salvos.':'Variação entre os dois últimos fechamentos: '+fmt(delta)}\\n\\nFIIs cadastrados:\\n${db.fiis.map(a=>`${a.ticker}: ${a.shares} cotas; preço médio ${fmt(a.avgPrice)}; preço consultado ${fmt(db.quotes[a.ticker]?.price??a.manualPrice??a.avgPrice)}; posição ${fmt(a.shares*(db.quotes[a.ticker]?.price??a.manualPrice??a.avgPrice))}`).join('\\n')||'Nenhum FII cadastrado.'}\\n\\nCDBs cadastrados:\\n${db.cdbs.map(a=>`${a.name}: saldo informado ${fmt(a.balance)}; taxa ${a.rate||'não informada'}; vencimento ${a.maturity||'não informado'}; liquidez ${a.liquidity}`).join('\\n')||'Nenhum CDB cadastrado.'}\\n\\nObservação: valores de CDB são saldos digitados pelo usuário. Rentabilidade não é calculada automaticamente. Cotações de FIIs dependem da API externa e podem ter atraso. Este relatório não é recomendação de investimento.`;document.getElementById('reportText').value=textReport};\ndocument.getElementById('exportJson').onclick=()=>download('minha-carteira-backup.json',JSON.stringify(db,null,2),'application/json');\ndocument.getElementById('exportCsv').onclick=()=>{let rows=[['Data','Tipo','Ativo','Valor'],...db.events.map(e=>[e.date,e.type,e.asset,e.value])];download('historico-investimentos.csv',rows.map(r=>r.map(x=>'\"'+String(x??'').replace(/\"/g,'\"\"')+'\"').join(';')).join('\\n'),'text/csv;charset=utf-8')};\nfunction download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}\ndocument.getElementById('importJson').onclick=()=>document.getElementById('importFile').click();\ndocument.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{db={...blank(),...JSON.parse(await f.text())};db.material=Array.isArray(db.material)?db.material:[];db.events=Array.isArray(db.events)?db.events:[];db.snapshots=Array.isArray(db.snapshots)?db.snapshots:[];db.goals=db.goals||{total:100000,items:[]};db.goals.items=Array.isArray(db.goals.items)?db.goals.items:[];db.plannedPayments=Array.isArray(db.plannedPayments)?db.plannedPayments:[];db.benchmark=db.benchmark||{};save();alert('Backup importado.')}catch(err){alert('Arquivo inválido.')}};\ndocument.getElementById('clearData').onclick=()=>{if(confirm('Apagar todos os dados locais? Faça backup antes.')){db=blank();save()}};\nfunction drawChart(){let c=document.getElementById('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(!db.snapshots.length){ctx.fillStyle='#748391';ctx.font='16px sans-serif';ctx.fillText('Salve fechamentos mensais para iniciar o gráfico.',24,45);return}let vals=db.snapshots.map(s=>s.total),max=Math.max(...vals,1),min=Math.min(...vals,0),pad=40;ctx.strokeStyle='#dce3e9';ctx.beginPath();ctx.moveTo(pad,15);ctx.lineTo(pad,h-30);ctx.lineTo(w-15,h-30);ctx.stroke();ctx.strokeStyle='#168653';ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>{let x=pad+(w-pad-30)*(i/Math.max(vals.length-1,1)),y=h-30-(v-min)/(max-min||1)*(h-65);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle='#526170';ctx.font='12px sans-serif';ctx.fillText(fmt(max),5,20);ctx.fillText(fmt(min),5,h-30)}\n\nconst WATCHLIST=['MXRF11','KNCR11','BTLG11','XPML11'];let liveSelic=null;\nasync function refreshMacro(){const s=document.getElementById('macroStatus');s.textContent='Consultando dados oficiais do Banco Central…';try{let a=[],source='';const live=await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json',{cache:'no-store'});if(!live.ok)throw Error('BCB HTTP '+live.status);a=await live.json();source='consulta direta ao Banco Central';if(!a.length)throw Error('Sem observações');liveSelic=Number(String(a[a.length-1].valor).replace(',','.'));document.getElementById('selicValue').textContent=liveSelic.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.a.';document.getElementById('selicDate').textContent='Referência: '+a[a.length-1].data;document.getElementById('macroUpdated').textContent=new Date().toLocaleString('pt-BR');s.textContent='Fonte oficial: Banco Central, série SGS 432 (meta Selic). Dados via '+source+'. Não representa CDI nem retorno efetivo dos seus investimentos.'}catch(e){s.textContent='Falha ao consultar o Banco Central: '+e.message+'. Nenhuma taxa estimada será apresentada como dado oficial.'}}\nlet radarData={};\nfunction priceHistoryRows(payload){\n const result=payload?.results?.[0]||{};\n const raw=result?.data?.historicalDataPrice||result?.historicalDataPrice||result?.data?.historicalData||result?.historicalData||[];\n return raw.map(x=>({date:new Date(Number(x.date)*1000),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close),adjustedClose:Number(x.adjustedClose??x.close),volume:Number(x.volume)}))\n .filter(x=>Number.isFinite(x.close)&&x.close>0&&!isNaN(x.date.getTime())).sort((a,b)=>a.date-b.date);\n}\nfunction calcChange(now,old){return old>0?(now/old-1)*100:null;}\nfunction renderRadarCards(){\n const root=document.getElementById('radarCards');\n root.innerHTML=WATCHLIST.map(t=>{\n  const x=radarData[t]; if(!x)return '<div class=\"card\"><b>'+t+'</b><div class=\"note\">Sem dados consultados</div></div>';\n  const q=x.quote||{}, rows=x.history||[], closes=rows.map(z=>z.close), last=closes.at(-1)||Number(q.regularMarketPrice), prev=closes.at(-2), week=closes.length>=6?calcChange(last,closes.at(-6)):null;\n  const ma=closes.length>=20?closes.slice(-20).reduce((a,b)=>a+b,0)/20:null;\n  const positiveWeek=week!==null&&week>0, aboveMA=ma!==null&&last>ma;\n  const signal=positiveWeek&&aboveMA?'Viés técnico positivo':(!positiveWeek&&!aboveMA?'Pressão técnica negativa':'Sinal misto');\n  return '<div class=\"card\"><b>'+t+'</b><div class=\"market-price\">'+(last?fmt(last):'—')+'</div><div class=\"'+(week>=0?'positive':'negative')+'\">'+(week===null?'Sem base semanal':pct(week)+' na semana')+'</div><div class=\"note\">'+signal+'</div><div class=\"small\">Referência: '+(rows.length?rows.at(-1).date.toLocaleDateString('pt-BR'):'cotação atual')+'</div></div>';\n }).join('');\n}\nfunction drawHistoryChart(rows,ticker){\n const c=document.getElementById('historyChart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,p={l:88,r:24,t:28,b:42};ctx.clearRect(0,0,w,h);ctx.font='13px system-ui';ctx.fillStyle='#9aabba';\n if(!rows.length){ctx.fillText('Histórico ainda não disponível para '+ticker+'.',p.l,55);return}\n const vals=rows.map(x=>x.adjustedClose??x.close),min=Math.min(...vals)*.98,max=Math.max(...vals)*1.02,x=i=>p.l+(w-p.l-p.r)*i/Math.max(rows.length-1,1),y=v=>h-p.b-(v-min)/(max-min||1)*(h-p.t-p.b);\n ctx.strokeStyle='#26384a';for(let k=0;k<=4;k++){let yy=p.t+(h-p.t-p.b)*k/4;ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);ctx.stroke();ctx.fillText(fmt(max-(max-min)*k/4),4,yy+4)}\n ctx.strokeStyle='#73b7ff';ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();\n ctx.fillStyle='#9aabba';ctx.textAlign='center';[0,Math.floor((rows.length-1)/2),rows.length-1].forEach(i=>ctx.fillText(rows[i].date.toLocaleDateString('pt-BR'),x(i),h-14));ctx.textAlign='left';\n}\nfunction renderHistory(ticker){\n const x=radarData[ticker];if(!x){document.getElementById('historyEvidence').textContent='Ainda não há dados publicados para '+ticker+'. Execute a atualização de dados no GitHub Actions.';return}\n const rows=x.history||[],q=x.quote||{},last=rows.at(-1)?.adjustedClose??rows.at(-1)?.close??Number(q.regularMarketPrice),prev=rows.at(-2)?.adjustedClose??rows.at(-2)?.close,weekBase=rows.length>=6?(rows.at(-6).adjustedClose??rows.at(-6).close):null,maRows=rows.slice(-20),ma=maRows.length===20?maRows.reduce((a,b)=>a+(b.adjustedClose??b.close),0)/20:null;\n const day=calcChange(last,prev),week=calcChange(last,weekBase),vs=calcChange(last,ma);\n const set=(id,val,cls)=>{const el=document.getElementById(id);el.textContent=val??'—';el.className=cls||''};\n set('histPrice',last?fmt(last):'—');set('histDate',rows.at(-1)?.date.toLocaleDateString('pt-BR')||'Cotação atual');\n set('histDay',day===null?'—':pct(day),day>=0?'positive':'negative');set('histWeek',week===null?'Histórico insuficiente':pct(week),week>=0?'positive':'negative');\n set('histMA',ma?fmt(ma):'Histórico insuficiente');set('histVsMA',vs===null?'Necessários 20 pregões':(vs>=0?'Acima da média em ':'Abaixo da média em ')+pct(vs));\n drawHistoryChart(rows,ticker);\n const body=document.getElementById('historyTableBody');\n body.innerHTML=rows.length?[...rows].reverse().map(r=>'<tr><td>'+r.date.toLocaleDateString('pt-BR')+'</td><td class=\"num\">'+fmt(r.close)+'</td><td class=\"num\">'+fmt(r.adjustedClose)+'</td><td class=\"num\">'+(Number.isFinite(r.high)?fmt(r.high):'—')+'</td><td class=\"num\">'+(Number.isFinite(r.low)?fmt(r.low):'—')+'</td><td class=\"num\">'+(Number.isFinite(r.volume)?r.volume.toLocaleString('pt-BR'):'—')+'</td></tr>').join(''):'<tr><td colspan=\"6\" class=\"empty\">Não há pregões no período selecionado.</td></tr>';\n set('historyCount',rows.length+' pregões');\n const asOf=rows.at(-1)?.date.toLocaleString('pt-BR')||'não informado';\n document.getElementById('historyEvidence').textContent='Fonte: brapi.dev · '+ticker+' · último pregão: '+asOf+' · '+rows.length+' registros. Retorno calculado com fechamento ajustado quando fornecido, que considera proventos e eventos societários.';\n let msg='Sinal técnico: ';\n let cls='neutral';\n if(week===null||vs===null)msg+='dados insuficientes para classificar. Não há evidência suficiente para avaliar compra.';\n else if(week>0&&vs>0){msg+='momentum semanal positivo e preço acima da média de 20 pregões. Sinal técnico favorável para aprofundar a análise, não uma recomendação de compra.';cls='good'}\n else if(week<0&&vs<0){msg+='momentum semanal negativo e preço abaixo da média de 20 pregões. Prudência e investigação dos motivos da queda.';cls='warn'}\n else msg+='indicadores divergentes. Avalie fundamentos e aguarde confirmação antes de decidir.';\n const decision=document.getElementById('historyDecision');decision.textContent=msg+' Ainda é necessário avaliar P/VP, qualidade dos ativos, vacância/inadimplência, alavancagem, gestão, liquidez e sustentabilidade dos rendimentos.';decision.className='signal '+cls;\n}\nasync function refreshRadar(){\n const s=document.getElementById('radarStatus');s.textContent='Carregando dados publicados pelo GitHub Actions…';\n try{\n  const res=await fetch('./data/fiis.json?ts='+Date.now(),{cache:'no-store'});\n  if(!res.ok)throw new Error('Arquivo data/fiis.json ainda não publicado (HTTP '+res.status+').');\n  const payload=await res.json();const items=payload.tickers||payload.data||payload.results||{};\n  WATCHLIST.forEach(t=>{if(items[t])radarData[t]={...items[t],history:priceHistoryRows({results:[items[t]]}),updatedAt:payload.updatedAt}});\n  renderRadarCards();s.textContent='Fonte: Brapi via GitHub Actions · atualização do arquivo: '+(payload.updatedAt?new Date(payload.updatedAt).toLocaleString('pt-BR'):'data não informada')+'. Histórico do plano gratuito: até 3 meses.';\n  renderHistory(document.getElementById('historyTicker').value);\n  document.getElementById('snapshotStatus').textContent='Arquivo consultado com sucesso.';\n }catch(e){s.textContent=e.message+' Publique o workflow de atualização para habilitar os dados.';document.getElementById('snapshotStatus').textContent=e.message;}\n}\nasync function loadSelectedHistory(){\n const t=document.getElementById('historyTicker').value,range=document.getElementById('historyPeriod').value;\n if(!radarData[t])await refreshRadar();\n const x=radarData[t];if(!x){document.getElementById('historyEvidence').textContent='Histórico indisponível. Verifique a atualização automática.';return}\n const rows=x.history||[],days=range==='5d'?5:range==='1mo'?22:999;\n const sliced=rows.slice(-days);const keep=radarData[t].history;radarData[t].history=sliced;renderHistory(t);radarData[t].history=keep;\n}\ndocument.getElementById('historyTicker').onchange=()=>{const t=document.getElementById('historyTicker').value;if(radarData[t])renderHistory(t);else loadSelectedHistory()};\ndocument.getElementById('historyPeriod').onchange=loadSelectedHistory;\ndocument.getElementById('loadHistory').onclick=loadSelectedHistory;\nfunction fv(p,m,a,n){const r=Math.pow(1+a/100,1/12)-1;let v=p;for(let i=0;i<n;i++)v=v*(1+r)+m;return v}\nfunction runProjection(){const p=+document.getElementById('projInitial').value||0,m=+document.getElementById('projMonthly').value||0,y=Math.min(50,Math.max(1,+document.getElementById('projYears').value||10)),inf=Math.max(0,+document.getElementById('projInflation').value||0),n=y*12,invested=p+m*n;const ss=[['Conservador',+document.getElementById('projConservative').value||0],['Intermediário',+document.getElementById('projModerate').value||0],['Otimista',+document.getElementById('projOptimistic').value||0]];document.getElementById('projectionResults').innerHTML=ss.map(([name,rate])=>{const v=fv(p,m,rate,n),real=v/Math.pow(1+inf/100,y);return '<div class=\"card kpi\"><small>'+name+' · '+rate.toFixed(1)+'% a.a.</small><strong>'+fmt(v)+'</strong><div class=\"note\">Poder de compra: '+fmt(real)+'</div><div class=\"note\">Renda ilustrativa (0,4%): '+fmt(v*.004)+'/mês</div><div class=\"note\">Ganho nominal sobre aportes: '+fmt(v-invested)+'</div></div>'}).join('');document.getElementById('projectionSummary').textContent='Total aportado: '+fmt(invested)+' em '+y+' anos. Valores nominais estimados, sem impostos e custos.'}\ndocument.getElementById('refreshMacro').onclick=refreshMacro;document.getElementById('refreshRadar').onclick=refreshRadar;document.getElementById('runProjection').onclick=runProjection;document.getElementById('clearProjection').onclick=()=>{['projInitial','projMonthly','projYears','projInflation','projConservative','projModerate','projOptimistic'].forEach(id=>document.getElementById(id).value='');document.getElementById('projectionResults').innerHTML='';document.getElementById('projectionSummary').textContent='Simulação limpa. Preencha os parâmetros e clique em Calcular.'};document.getElementById('useSelic').onclick=()=>{if(liveSelic===null){alert('Atualize a Selic primeiro.');return}document.getElementById('projConservative').value=Math.max(0,liveSelic-4).toFixed(1);document.getElementById('projModerate').value=Math.max(0,liveSelic-2).toFixed(1);document.getElementById('projOptimistic').value=liveSelic.toFixed(1);runProjection()};refreshMacro();runProjection();setInterval(refreshMacro,3600000);refreshRadar();setInterval(refreshRadar,3600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshMacro();refreshRadar()}});\n\n\n// Menus extensíveis: opções personalizadas ficam salvas neste navegador.\ndb.customOptions=db.customOptions||{};\nconst protectedSelects=new Set(['tradeType','eventType','historyPeriod']);\nfunction installCustomSelectOptions(){\n document.querySelectorAll('select').forEach(sel=>{\n  if(protectedSelects.has(sel.id)||sel.dataset.customReady==='1')return;\n  sel.dataset.customReady='1';\n  (db.customOptions[sel.id]||[]).forEach(x=>{if(![...sel.options].some(o=>o.value===x.value))sel.add(new Option(x.label,x.value))});\n  const btn=document.createElement('button');btn.type='button';btn.className='secondary add-select-option';btn.textContent='+ Adicionar opção';btn.style.cssText='margin-top:6px;padding:6px 9px;font-size:11px';\n  btn.onclick=()=>{const label=prompt('Nome da nova opção:');if(!label||!label.trim())return;const value=label.trim();if([...sel.options].some(o=>o.value.toLowerCase()===value.toLowerCase()))return alert('Essa opção já existe.');sel.add(new Option(value,value));sel.value=value;db.customOptions[sel.id]=db.customOptions[sel.id]||[];db.customOptions[sel.id].push({label:value,value});localStorage.setItem(KEY,JSON.stringify(db));if(window.__guildaSupabaseSync)window.__guildaSupabaseSync(db)};\n  sel.insertAdjacentElement('afterend',btn);\n });\n}\nwindow.editFii=(i)=>{const a=db.fiis[i];if(!a)return;const shares=Number((prompt('Quantidade atual de cotas:',a.shares)||'').replace(',','.'));if(!Number.isFinite(shares)||shares<0)return alert('Quantidade inválida.');const avg=Number((prompt('Preço médio atual por cota (R$):',a.avgPrice)||'').replace(',','.'));if(!Number.isFinite(avg)||avg<0)return alert('Preço médio inválido.');a.shares=shares;a.avgPrice=avg;save()};\nwindow.editCdb=(i)=>{const a=db.cdbs[i];if(!a)return;const balance=Number((prompt('Saldo atual disponível na caixinha (R$):',a.balance)||'').replace(',','.'));if(!Number.isFinite(balance)||balance<0)return alert('Saldo inválido.');const rate=prompt('Taxa:',a.rate||'');if(rate===null)return;const maturity=prompt('Vencimento (AAAA-MM-DD):',a.maturity||'');if(maturity===null)return;const liquidity=prompt('Liquidez:',a.liquidity||'');if(liquidity===null)return;a.balance=balance;a.rate=rate;a.maturity=maturity;a.liquidity=liquidity;save()};\nwindow.editMaterial=(i)=>{\n const a=db.material[i];if(!a)return;const ask=(label,current)=>prompt(label,current??'');\n const name=ask('Nome do bem:',a.name);if(name===null)return;\n const category=ask('Categoria (ex.: Imóveis, Funko, Veículos):',a.category);if(category===null)return;\n const buyDate=ask('Data de aquisição (AAAA-MM-DD):',a.buyDate||'');if(buyDate===null)return;\n const quantity=Number((ask('Quantidade:',a.quantity??1)||'').replace(',','.'));if(!Number.isFinite(quantity)||quantity<=0)return alert('Quantidade inválida.');\n const cost=Number((ask('Valor de compra por unidade (R$):',a.cost)||'').replace(',','.'));if(!Number.isFinite(cost)||cost<0)return alert('Valor de compra inválido.');\n const currentValue=Number((ask('Valor estimado atual por unidade (R$):',a.currentValue)||'').replace(',','.'));if(!Number.isFinite(currentValue)||currentValue<0)return alert('Valor estimado inválido.');\n const condition=ask('Estado/conservação:',a.condition||'');if(condition===null)return;\n const source=ask('Link de referência:',a.source||'');if(source===null)return;\n const notes=ask('Observações:',a.notes||'');if(notes===null)return;\n a.name=name.trim();a.category=category.trim();a.buyDate=buyDate;a.quantity=quantity;a.cost=cost;a.currentValue=currentValue;a.condition=condition;a.source=source;a.notes=notes;\n a.history=Array.isArray(a.history)?a.history:[];a.history.push({date:today(),value:currentValue});save();\n};\ninstallCustomSelectOptions();\nrender();\n\n/* ==========================================\n   RADAR DE OPORTUNIDADES - FIIs\n   Comparação técnica dos fundos monitorados\n   ========================================== */\n\n(function () {\n  if (document.getElementById('opportunityRadar')) return;\n\n  const anchor = document.getElementById('historyDecision');\n  if (!anchor) {\n    console.error('Radar: seção de histórico não encontrada.');\n    return;\n  }\n\n  const panel = document.createElement('div');\n  panel.id = 'opportunityRadar';\n  panel.className = 'panel';\n  panel.style.marginTop = '14px';\n\n  panel.innerHTML = `\n    <div class=\"row between\">\n      <div>\n        <h3>🎯 Radar de oportunidades</h3>\n        <div class=\"note\">\n          Comparação técnica dos quatro FIIs monitorados.\n        </div>\n      </div>\n      <span class=\"tag\">Análise automática</span>\n    </div>\n\n    <div id=\"opportunitySummary\" class=\"notice\" style=\"margin-top:12px\">\n      Aguardando dados dos fundos...\n    </div>\n    <div id=\"opportunityFreshness\" class=\"note\" style=\"margin-top:8px\">Aguardando data do último pregão.</div>\n\n    <div id=\"opportunityCards\"\n      class=\"grid\"\n      style=\"margin-top:12px\">\n    </div>\n\n    <div style=\"overflow-x:auto;margin-top:16px\">\n      <table>\n        <thead>\n          <tr>\n            <th>Fundo</th>\n            <th class=\"num\">Nota</th>\n            <th>Sinal técnico</th>\n            <th class=\"num\">Semanal</th>\n            <th class=\"num\">Mensal</th>\n            <th class=\"num\">Distância da máxima</th>\n          </tr>\n        </thead>\n        <tbody id=\"opportunityRows\"></tbody>\n      </table>\n    </div>\n\n    <div class=\"notice\" style=\"margin-top:14px\">\n      <b>⚠️ Importante:</b> a pontuação avalia somente\n      indicadores técnicos. Ela não representa uma\n      recomendação de compra.\n    </div>\n\n    <div class=\"note\" style=\"margin-top:10px\">\n      Critérios: média móvel de 20 e 50 pregões,\n      momentum semanal e mensal, distância da máxima\n      recente e volatilidade.\n    </div>\n\n    <div class=\"note\" style=\"margin-top:6px\">\n      Dados fundamentalistas ainda necessários:\n      P/VP, dividendos, vacância ou inadimplência,\n      endividamento e qualidade dos ativos.\n    </div>\n  `;\n\n  anchor.insertAdjacentElement('afterend', panel);\n\n  function average(values) {\n    return values.length\n      ? values.reduce((a, b) => a + b, 0) / values.length\n      : null;\n  }\n\n  function change(current, previous) {\n    return previous > 0\n      ? (current / previous - 1) * 100\n      : null;\n  }\n\n  function formatPercent(value) {\n    if (value === null || !Number.isFinite(value)) return '—';\n\n    return (value > 0 ? '+' : '') +\n      value.toFixed(2).replace('.', ',') + '%';\n  }\n\n  function formatMoney(value) {\n    return Number(value).toLocaleString('pt-BR', {\n      style: 'currency',\n      currency: 'BRL'\n    });\n  }\n\n  function analyse(ticker) {\n    const item = radarData[ticker];\n    const rows = item && item.history ? item.history : [];\n\n    const closes = rows\n      .map(row => Number(row.adjustedClose || row.close))\n      .filter(value => Number.isFinite(value) && value > 0);\n\n    if (closes.length < 20) {\n      return {\n        ticker,\n        ready: false,\n        reason: 'Histórico insuficiente'\n      };\n    }\n\n    const last = closes[closes.length - 1];\n    const ma20 = average(closes.slice(-20));\n    const ma50 = closes.length >= 50\n      ? average(closes.slice(-50))\n      : null;\n\n    const week = closes.length >= 6\n      ? change(last, closes[closes.length - 6])\n      : null;\n\n    const month = closes.length >= 22\n      ? change(last, closes[closes.length - 22])\n      : null;\n\n    const highest = Math.max(...closes.slice(-60));\n    const distance = change(last, highest);\n\n    const dailyChanges = [];\n\n    for (\n      let i = Math.max(1, closes.length - 20);\n      i < closes.length;\n      i++\n    ) {\n      dailyChanges.push(change(closes[i], closes[i - 1]));\n    }\n\n    const volatility = dailyChanges.length\n      ? Math.sqrt(\n          dailyChanges.reduce((sum, value) => sum + value * value, 0) /\n          dailyChanges.length\n        )\n      : null;\n\n    let score = 0;\n\n    // Tendência\n    if (last > ma20) score += 20;\n    if (ma50 !== null && ma20 > ma50) score += 15;\n\n    // Momentum\n    if (week !== null && week > 0) score += 10;\n    if (month !== null && month > 0) score += 10;\n\n    // Distância da máxima recente\n    if (distance <= -2 && distance >= -12) score += 15;\n    else if (distance > -2) score += 5;\n\n    // Volatilidade diária aproximada\n    if (volatility !== null && volatility < 1.2) score += 10;\n    else if (volatility !== null && volatility < 2) score += 5;\n\n    let signal = 'Pouco atrativo';\n    let color = 'negative';\n\n    if (score >= 65) {\n      signal = 'Bom momento para analisar compra';\n      color = 'positive';\n    } else if (score >= 45) {\n      signal = 'Ficar de olho';\n      color = '';\n    } else if (score >= 25) {\n      signal = 'Esperar';\n      color = '';\n    }\n\n    return {\n      ticker,\n      ready: true,\n      score,\n      signal,\n      color,\n      last,\n      week,\n      month,\n      distance,\n      ma20,\n      ma50,\n      volatility\n    };\n  }\n\n  function renderRadar() {\n    if (!panel.isConnected) return;\n\n    if (typeof radarData === 'undefined' ||\n        typeof WATCHLIST === 'undefined') return;\n\n    const results = WATCHLIST\n      .map(analyse)\n      .sort((a, b) => (b.score || 0) - (a.score || 0));\n\n    const available = results.filter(item => item.ready);\n\n    document.getElementById('opportunitySummary').textContent =\n      available.length\n        ? 'Fundos analisados: ' + available.length +\n          ' de ' + WATCHLIST.length +\n          '. Janela técnica interessante = vale aprofundar a análise; não significa comprar automaticamente.'\n        : 'Aguardando histórico suficiente para analisar os fundos.';\n\n    const newest = WATCHLIST.map(t => radarData[t]?.history?.at(-1)?.date)\n      .filter(d => d instanceof Date && !isNaN(d.getTime()))\n      .sort((a,b) => b-a)[0];\n    document.getElementById('opportunityFreshness').textContent =\n      newest\n        ? 'Último pregão disponível: ' + newest.toLocaleDateString('pt-BR') +\n          '. Em fins de semana e feriados, a data pode ser anterior ao dia de hoje.'\n        : 'Data do último pregão ainda indisponível.';\n\n    document.getElementById('opportunityCards').innerHTML =\n      results.map(item => {\n        if (!item.ready) {\n          return `\n            <div class=\"card\">\n              <b>${item.ticker}</b>\n              <div class=\"note\">${item.reason}</div>\n            </div>\n          `;\n        }\n\n        return `\n          <div class=\"card\" style=\"border-color:${item.score>=65?'#23865a':item.score>=45?'#347dbb':item.score>=25?'#b88728':'#b94b55'};background:${item.score>=65?'rgba(35,134,90,.10)':item.score>=45?'rgba(52,125,187,.10)':item.score>=25?'rgba(184,135,40,.10)':'rgba(185,75,85,.10)'}\">\n            <small>${item.ticker}</small>\n            <strong style=\"display:block;font-size:25px;margin:8px 0;color:${item.score>=65?'#55d69a':item.score>=45?'#76baff':item.score>=25?'#f2c45f':'#ff858e'}\">\n              ${item.score}/80\n            </strong>\n            <div class=\"note\">${item.signal}</div>\n            <div class=\"small\" style=\"margin-top:8px\">\n              Fechamento: ${formatMoney(item.last)}\n            </div>\n            <div class=\"small\">\n              Média de 20 pregões: ${formatMoney(item.ma20)}\n            </div>\n          </div>\n        `;\n      }).join('');\n\n    document.getElementById('opportunityRows').innerHTML =\n      results.map(item => {\n        if (!item.ready) {\n          return `\n            <tr>\n              <td><b>${item.ticker}</b></td>\n              <td colspan=\"5\">${item.reason}</td>\n            </tr>\n          `;\n        }\n\n        return `\n          <tr>\n            <td><b>${item.ticker}</b></td>\n            <td class=\"num\">${item.score}/80</td>\n            <td>${item.signal}</td>\n            <td class=\"num\">${formatPercent(item.week)}</td>\n            <td class=\"num\">${formatPercent(item.month)}</td>\n            <td class=\"num\">${formatPercent(item.distance)}</td>\n          </tr>\n        `;\n      }).join('');\n  }\n\n  // Atualiza quando o snapshot dos fundos é carregado.\n  const originalRefreshRadar = refreshRadar;\n\n  refreshRadar = async function (...args) {\n    const result = await originalRefreshRadar.apply(this, args);\n    renderRadar();\n    return result;\n  };\n\n  // Atualiza quando o histórico individual muda.\n  const originalRenderHistory = renderHistory;\n\n  renderHistory = function (...args) {\n    const result = originalRenderHistory.apply(this, args);\n    renderRadar();\n    return result;\n  };\n\n  renderRadar();\n\n  // Garante a atualização após o carregamento inicial dos dados.\n  const radarTimer = setInterval(() => {\n    renderRadar();\n\n    if (\n      typeof radarData !== 'undefined' &&\n      WATCHLIST.every(ticker =>\n        radarData[ticker] &&\n        radarData[ticker].history &&\n        radarData[ticker].history.length >= 20\n      )\n    ) {\n      clearInterval(radarTimer);\n    }\n  }, 2000);\n\n})();\n\n";document.body.appendChild(appScript);
+}
+
+// Backup independente: exporta diretamente a última versão persistida no Supabase.
+const backupStatus = document.getElementById('cloudBackupStatus');
+const setBackupStatus = message => { if(backupStatus) backupStatus.textContent=message; };
+function downloadCloudJson(filename, payload){
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function getCurrentCloudState(){
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError||!user) throw new Error('Sua sessão expirou. Entre novamente.');
+ const {data,error}=await supabase.from('portfolio_state').select('data,updated_at').eq('user_id',user.id).single();
+ if(error) throw error;
+ return {user,data:data.data,updated_at:data.updated_at};
+}
+document.getElementById('downloadCloudBackup').addEventListener('click',async()=>{
+ const btn=document.getElementById('downloadCloudBackup');btn.disabled=true;setBackupStatus('Consultando a cópia mais recente na nuvem…');
+ try{
+  const state=await getCurrentCloudState();
+  const backup={format:'guilda-patrimonio-backup',version:1,exported_at:new Date().toISOString(),source:'supabase',updated_at:state.updated_at,data:sanitizePortfolioData(state.data)};
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  downloadCloudJson('guilda-patrimonio-backup-'+stamp+'.json',backup);
+  setBackupStatus('Backup da nuvem baixado. Guarde o arquivo fora do computador também.');
+ }catch(err){setBackupStatus('Não foi possível baixar: '+(err.message||'erro desconhecido'));}
+ finally{btn.disabled=false;}
+});
+document.getElementById('restoreCloudBackup').addEventListener('click',()=>document.getElementById('cloudBackupFile').click());
+document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const input=e.target;const btn=document.getElementById('restoreCloudBackup');btn.disabled=true;
+ try{
+  const parsed=JSON.parse(await file.text());
+  const restored=sanitizePortfolioData(parsed?.format==='guilda-patrimonio-backup' ? parsed.data : parsed);
+  if(!restored||typeof restored!=='object'||Array.isArray(restored)) throw new Error('O arquivo não contém um objeto de carteira válido.');
+  if(!confirm('A restauração substituirá os dados atuais da nuvem. Antes disso, será baixado um backup de segurança da versão atual. Continuar?')) return;
+  setBackupStatus('Criando backup de segurança da versão atual…');
+  const current=await getCurrentCloudState();
+  downloadCloudJson('guilda-patrimonio-antes-da-restauracao-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',{
+   format:'guilda-patrimonio-backup',version:1,exported_at:new Date().toISOString(),source:'supabase-before-restore',updated_at:current.updated_at,data:current.data
+  });
+  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)throw new Error('Sessão expirada.');
+  setBackupStatus('Restaurando carteira na nuvem…');
+  const {error}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:restored,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)throw error;
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(restored));
+  setBackupStatus('Restauração concluída. Recarregando a Guilda…');
+  location.reload();
+ }catch(err){setBackupStatus('Falha na restauração: '+(err.message||'arquivo inválido'));}
+ finally{btn.disabled=false;input.value='';}
+});
+
+const {data:{session}}=await supabase.auth.getSession();
+if(session){await bootApp();}
+</script>
+</body></html>
